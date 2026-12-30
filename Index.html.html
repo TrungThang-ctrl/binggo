@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bingo Lô Tô Cùng Guitar 3</title>
+  <!-- Font Be Vietnam Pro từ Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QRCodeJS CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            bgBase: '#F4F7FB',
+            brand: {
+              50: '#EFF5FC',
+              100: '#DCE9F9',
+              200: '#BBD4F2',
+              500: '#3B71B8',
+              600: '#2E6BB5',
+              700: '#245694',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      background-color: #F4F7FB;
+      color: #1E293B;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    .bingo-cell {
+      aspect-ratio: 1 / 1;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    @keyframes pulseBadge {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.72; transform: scale(1.04); }
+    }
+    .animate-pop { animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .animate-slide { animation: slideUp 0.24s ease-out; }
+    .animate-shake { animation: shakeX 0.32s ease-in-out; }
+    .animate-near { animation: pulseBadge 1.2s ease-in-out infinite; }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Canvas hiệu ứng pháo giấy khi có người thắng -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Header dịu mắt -->
+  <header class="sticky top-0 z-30 bg-[#3B71B8] text-white shadow-sm">
+    <div class="max-w-lg mx-auto px-3.5 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+          <!-- Icon Bingo lưới 3x3 -->
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+            <line x1="9" y1="3" x2="9" y2="21"/>
+            <line x1="15" y1="3" x2="15" y2="21"/>
+            <line x1="3" y1="9" x2="21" y2="9"/>
+            <line x1="3" y1="15" x2="21" y2="15"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold leading-tight truncate">Bingo Lô Tô</h1>
+          <div class="flex items-center gap-1.5 text-[11px] text-white/90 font-medium">
+            <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-300 shrink-0"></span>
+            <span id="conn-text" class="truncate">Đang kết nối...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-header-leave" type="button" class="hidden min-h-[38px] px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition active:scale-95">
+          Rời phòng
+        </button>
+        <button id="btn-sound" type="button" aria-label="Bật tắt âm thanh" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center transition active:scale-95">
+          <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="w-5 h-5 hidden opacity-75" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast thông báo -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Nội dung chính -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-3.5 py-4 pb-28">
+
+    <!-- Cảnh báo nếu mở từ môi trường preview hoặc file:// -->
+    <div id="env-warning" class="hidden mb-3.5 bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs text-amber-900 leading-relaxed flex gap-2.5 items-start">
+      <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+      </svg>
+      <div>
+        <strong class="font-bold">Lưu ý link mời:</strong> Bạn đang mở file cục bộ hoặc khung xem trước tạm thời. Hãy tải file này lên <strong>GitHub Pages</strong> hoặc <strong>Netlify Drop</strong> rồi mở bằng đường dẫn <code class="bg-amber-100 px-1 rounded">https://...</code> công khai thì mọi người mới quét QR vào chơi chung được.
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH 0: HƯỚNG DẪN CẤU HÌNH FIREBASE (KHI CHƯA DÁN CONFIG) -->
+    <section id="view-setup" class="hidden space-y-3.5 animate-slide">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-extrabold text-slate-800">Chưa dán cấu hình Firebase</h2>
+            <p class="text-xs text-slate-500">Hoàn tất 3 bước ngắn để chơi trực tuyến thật</p>
+          </div>
+        </div>
+
+        <ol class="space-y-2.5 text-xs text-slate-700 leading-relaxed list-decimal list-inside bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70">
+          <li>Vào <strong>Firebase Console</strong>, tạo project miễn phí, bật <strong>Authentication → Anonymous</strong> và tạo <strong>Firestore Database</strong> (dán Firestore Security Rules chuẩn).</li>
+          <li>Vào <strong>Project settings → General → Your apps → Web</strong>, sao chép đoạn <code class="bg-white px-1 py-0.5 rounded border border-slate-200">firebaseConfig</code> và dán đè vào biến <code class="bg-white px-1 py-0.5 rounded border border-slate-200">FIREBASE_CONFIG</code> ở đầu phần <code class="bg-white px-1 py-0.5 rounded border border-slate-200">&lt;script type="module"&gt;</code>.</li>
+          <li>Lưu file rồi kéo thả lên <strong>Netlify Drop</strong> hoặc đẩy lên <strong>GitHub Pages</strong> để lấy link <code class="bg-white px-1 py-0.5 rounded border border-slate-200">https://...</code> gửi cả bàn cùng chơi.</li>
+        </ol>
+
+        <div id="setup-error-detail" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3"></div>
+
+        <button id="btn-demo-preview" type="button" class="w-full min-h-[46px] rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm shadow-sm transition active:scale-[0.98]">
+          Xem thử giao diện minh họa (Offline)
+        </button>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH ĐANG TẢI -->
+    <section id="view-loading" class="py-16 text-center">
+      <div class="w-10 h-10 border-4 border-brand-100 border-t-brand-500 rounded-full animate-spin mx-auto mb-3"></div>
+      <p id="loading-text" class="text-sm text-slate-500 font-medium">Đang khởi tạo kết nối...</p>
+    </section>
+
+    <!-- MÀN HÌNH 1: TRANG CHỦ / SẢNH CHỜ -->
+    <section id="view-home" class="hidden space-y-3.5 animate-slide">
+      <!-- Card quay lại phòng cũ nếu có -->
+      <div id="rejoin-card" class="hidden bg-brand-50 border border-brand-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-brand-700">Bạn đang ở trong phòng trước đó</p>
+          <p class="text-sm font-extrabold text-slate-800">Phòng <span id="rejoin-code">----</span></p>
+        </div>
+        <button id="btn-rejoin" type="button" class="shrink-0 min-h-[44px] px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-sm transition active:scale-95">
+          Quay lại
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/70">
+        <div class="mb-4">
+          <label for="input-player-name" class="block text-xs font-bold text-slate-600 mb-1.5">
+            Tên hiển thị của bạn (tối đa 20 ký tự)
+          </label>
+          <input
+            id="input-player-name"
+            type="text"
+            maxlength="20"
+            placeholder="Ví dụ: Minh Tuấn, Bé Na..."
+            class="w-full min-h-[48px] px-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/35 focus:border-brand-500 transition"
+          />
+        </div>
+
+        <!-- 2 tab Tạo phòng / Vào phòng -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl mb-4">
+          <button id="home-tab-create" type="button" class="min-h-[44px] rounded-xl text-xs sm:text-sm font-bold transition bg-white text-brand-600 shadow-sm">
+            Tạo phòng (Quản trò)
+          </button>
+          <button id="home-tab-join" type="button" class="min-h-[44px] rounded-xl text-xs sm:text-sm font-bold transition text-slate-500 hover:text-slate-700">
+            Vào phòng (Người chơi)
+          </button>
+        </div>
+
+        <!-- Nội dung tab Tạo phòng -->
+        <div id="home-panel-create" class="space-y-3">
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Bạn sẽ làm <strong>Quản trò</strong> để cấu hình bảng, chia sẻ mã QR và quay số. Có thể bật tùy chọn cùng chơi chung với mọi người.
+          </p>
+          <button id="btn-create-room" type="button" class="w-full min-h-[50px] rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-base shadow-sm transition active:scale-[0.98]">
+            + Tạo phòng mới
+          </button>
+        </div>
+
+        <!-- Nội dung tab Vào phòng -->
+        <div id="home-panel-join" class="hidden space-y-3">
+          <div>
+            <label for="input-room-code" class="block text-xs font-bold text-slate-600 mb-1.5">Mã phòng 4 chữ số</label>
+            <input
+              id="input-room-code"
+              type="text"
+              inputmode="numeric"
+              maxlength="4"
+              placeholder="Ví dụ: 4829"
+              class="w-full min-h-[50px] px-4 rounded-2xl bg-slate-50 border border-slate-200 text-center text-2xl font-extrabold tracking-[0.28em] text-slate-800 placeholder:text-base placeholder:tracking-normal placeholder:font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/35 focus:border-brand-500 transition"
+            />
+          </div>
+          <button id="btn-join-room" type="button" class="w-full min-h-[50px] rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-base shadow-sm transition active:scale-[0.98]">
+            Tham gia phòng chơi
+          </button>
+        </div>
+      </div>
+
+      <!-- Gợi ý luật nhanh -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 text-xs text-slate-600 space-y-1.5">
+        <p class="font-bold text-slate-800">Cách chơi nhanh trên bàn tiệc</p>
+        <p>• Mặc định bảng <strong>3×3 (số 1–20)</strong> quay nhanh, rất hợp chơi đông người.</p>
+        <p>• Người chơi chạm ô để đánh dấu, đủ đường thì bấm <strong>BÁO KINH!</strong>.</p>
+        <p>• Máy quản trò tự động xác minh, chống báo nhầm và cộng điểm tích lũy.</p>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: PHÒNG CHỜ (LOBBY) -->
+    <section id="view-lobby" class="hidden space-y-3.5 animate-slide">
+      <!-- Mã phòng & QR -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/70 text-center">
+        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Mã phòng</p>
+        <div id="lobby-room-code" class="text-5xl font-extrabold tracking-[0.22em] text-brand-600 my-1 select-all">----</div>
+
+        <div class="flex flex-wrap justify-center gap-2 mt-3">
+          <button id="btn-copy-link" type="button" class="min-h-[44px] px-3.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition active:scale-95">
+            Sao chép link
+          </button>
+          <button id="btn-share-link" type="button" class="min-h-[44px] px-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition active:scale-95">
+            Chia sẻ
+          </button>
+          <button id="btn-toggle-qr" type="button" class="min-h-[44px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95">
+            Ẩn/Hiện QR
+          </button>
+        </div>
+
+        <div id="qr-wrapper" class="mt-4 pt-4 border-t border-slate-100 flex flex-col items-center">
+          <div id="qr-code-box" class="p-3 bg-white rounded-2xl border border-slate-200 shadow-sm"></div>
+          <p class="text-[11px] text-slate-500 mt-2 break-all max-w-xs" id="invite-url-preview"></p>
+        </div>
+      </div>
+
+      <!-- Cấu hình phòng (chỉ Quản trò chỉnh) -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-slate-800">Cấu hình ván chơi</h3>
+          <span id="lobby-config-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Chỉ Quản trò</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-size="3" class="btn-cfg-size min-h-[52px] rounded-xl border text-xs font-bold transition">
+            3×3<br/><span class="font-normal opacity-80">Mặc định 20</span>
+          </button>
+          <button type="button" data-size="4" class="btn-cfg-size min-h-[52px] rounded-xl border text-xs font-bold transition">
+            4×4<br/><span class="font-normal opacity-80">Mặc định 30</span>
+          </button>
+          <button type="button" data-size="5" class="btn-cfg-size min-h-[52px] rounded-xl border text-xs font-bold transition">
+            5×5 FREE<br/><span class="font-normal opacity-80">Mặc định 75</span>
+          </button>
+        </div>
+
+        <!-- Tùy chỉnh phạm vi số tối đa -->
+        <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/70">
+          <label for="input-max-num" class="text-xs font-semibold text-slate-700">Phạm vi số (1 → max)</label>
+          <div class="flex items-center gap-1.5">
+            <input
+              id="input-max-num"
+              type="number"
+              inputmode="numeric"
+              min="9"
+              max="99"
+              class="w-16 h-9 px-2 rounded-lg bg-white border border-slate-300 text-center text-sm font-bold text-slate-800 focus:outline-none focus:border-brand-500"
+            />
+            <button id="btn-apply-max-num" type="button" class="h-9 px-3 rounded-lg bg-brand-500 text-white text-xs font-bold transition active:scale-95">
+              Lưu
+            </button>
+          </div>
+        </div>
+
+        <!-- Luật thắng -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-rule="line" class="btn-cfg-rule min-h-[44px] rounded-xl border text-xs font-bold transition">
+            1 đường thẳng
+          </button>
+          <button type="button" data-rule="full" class="btn-cfg-rule min-h-[44px] rounded-xl border text-xs font-bold transition">
+            Đầy bảng
+          </button>
+        </div>
+
+        <!-- Quản trò cùng chơi -->
+        <label class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2.5 border border-slate-200/70 cursor-pointer">
+          <span class="text-xs font-semibold text-slate-700">Quản trò cùng tham gia chơi</span>
+          <input id="toggle-host-plays" type="checkbox" class="w-5 h-5 rounded accent-brand-500" />
+        </label>
+      </div>
+
+      <!-- Bảng cá nhân ở phòng chờ -->
+      <div id="lobby-myboard-card" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Bảng Bingo của bạn</h3>
+            <p id="lobby-board-hint" class="text-[11px] text-slate-500">Có thể đổi ngẫu nhiên hoặc tự chọn số</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button id="btn-lobby-custom" type="button" class="min-h-[40px] px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95">
+              Tự chọn
+            </button>
+            <button id="btn-lobby-randomize" type="button" class="min-h-[40px] px-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition active:scale-95">
+              Đổi bảng
+            </button>
+          </div>
+        </div>
+        <div id="lobby-board-grid" class="grid gap-1.5"></div>
+      </div>
+
+      <!-- Danh sách người chơi -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-sm font-bold text-slate-800">Người chơi trong phòng</h3>
+          <span id="lobby-player-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700">0</span>
+        </div>
+        <div id="lobby-players-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Nút bắt đầu -->
+      <div id="lobby-host-actions" class="hidden">
+        <button id="btn-start-game" type="button" class="w-full min-h-[52px] rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-base shadow-md transition active:scale-[0.98]">
+          Bắt đầu chơi
+        </button>
+      </div>
+      <div id="lobby-wait-msg" class="hidden text-center py-3 px-4 rounded-2xl bg-brand-50 text-brand-700 text-xs font-semibold border border-brand-100">
+        Đang chờ Quản trò bắt đầu ván chơi...
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 3: ĐANG CHƠI -->
+    <section id="view-game" class="hidden space-y-3.5 animate-slide">
+      <!-- Tabs điều hướng trong phòng -->
+      <div id="game-subtabs" class="bg-white p-1 rounded-2xl border border-slate-200/80 shadow-sm grid gap-1 grid-cols-3">
+        <button type="button" data-gtab="play" class="game-tab-btn min-h-[42px] rounded-xl text-xs font-bold transition">
+          Chơi / Quay số
+        </button>
+        <button type="button" data-gtab="board" class="game-tab-btn hidden min-h-[42px] rounded-xl text-xs font-bold transition">
+          Bảng của tôi
+        </button>
+        <button type="button" data-gtab="scores" class="game-tab-btn min-h-[42px] rounded-xl text-xs font-bold transition">
+          Bảng điểm
+        </button>
+        <button type="button" data-gtab="players" class="game-tab-btn min-h-[42px] rounded-xl text-xs font-bold transition">
+          Người chơi
+        </button>
+      </div>
+
+      <!-- PANEL A: SỐ VỪA QUAY & ĐIỀU KHIỂN QUẢN TRÒ -->
+      <div id="game-panel-play" class="space-y-3.5">
+        <!-- Thẻ số hiện tại -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
+            <span id="game-round-label">Ván 1</span>
+            <span id="game-called-count">Đã quay: 0/20</span>
+          </div>
+
+          <div class="flex items-center gap-3.5">
+            <div id="current-ball" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-brand-500 to-brand-600 text-white font-extrabold text-3xl sm:text-4xl flex items-center justify-center shadow-md border-4 border-brand-100 shrink-0">
+              --
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-1.5">5 số gần nhất</p>
+              <div id="recent-numbers-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-h-[36px]">
+                <span class="text-xs text-slate-400">Chưa quay số...</span>
+              </div>
+              <button id="btn-toggle-all-numbers" type="button" class="mt-2 text-xs font-bold text-brand-600 hover:text-brand-700 inline-flex items-center gap-1">
+                <span id="all-numbers-toggle-label">Xem bảng tổng số đã quay</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bảng tổng các số đã quay (thu gọn / mở rộng) -->
+          <div id="all-numbers-wrapper" class="hidden mt-3.5 pt-3.5 border-t border-slate-100">
+            <div id="all-numbers-grid" class="grid gap-1"></div>
+          </div>
+        </div>
+
+        <!-- Khối điều khiển dành riêng cho Quản trò -->
+        <div id="host-controls-card" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wide">Điều khiển Quản trò</h3>
+            <span id="auto-countdown-label" class="text-xs font-bold text-brand-600"></span>
+          </div>
+
+          <button id="btn-draw-next" type="button" class="w-full min-h-[52px] rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-base shadow-sm transition active:scale-[0.98] disabled:opacity-50">
+            Quay số
+          </button>
+
+          <!-- Chọn tự quay -->
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-auto="0" class="btn-auto-mode min-h-[42px] rounded-xl border text-xs font-bold transition">Tắt tự quay</button>
+            <button type="button" data-auto="5" class="btn-auto-mode min-h-[42px] rounded-xl border text-xs font-bold transition">Tự quay 5s</button>
+            <button type="button" data-auto="8" class="btn-auto-mode min-h-[42px] rounded-xl border text-xs font-bold transition">Tự quay 8s</button>
+          </div>
+          <!-- Thanh tiến trình đếm ngược tự quay -->
+          <div id="auto-progress-wrap" class="hidden h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="auto-progress-bar" class="h-full bg-brand-500 transition-all duration-100 w-full"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-100">
+            <button id="btn-host-new-round" type="button" class="min-h-[42px] rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition active:scale-95">
+              Ván mới
+            </button>
+            <button id="btn-host-back-lobby" type="button" class="min-h-[42px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95">
+              Về phòng chờ
+            </button>
+            <button id="btn-host-end-room" type="button" class="min-h-[42px] rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition active:scale-95">
+              Kết thúc
+            </button>
+          </div>
+        </div>
+
+        <!-- Bảng chơi trực tiếp của người chơi (hoặc hiển thị ngay dưới nếu không phải host) -->
+        <div id="player-board-inline-slot"></div>
+      </div>
+
+      <!-- PANEL B: BẢNG BINGO CỦA TÔI (dành cho tab riêng khi Quản trò cùng chơi) -->
+      <div id="game-panel-board" class="hidden space-y-3.5">
+        <div id="player-board-card" class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/70">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span id="player-rule-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700">
+              Luật: 1 đường thẳng
+            </span>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer select-none">
+              <input id="toggle-hint-called" type="checkbox" class="w-4 h-4 rounded accent-brand-500" />
+              Gợi ý số đã gọi
+            </label>
+          </div>
+          <div id="player-board-grid" class="grid gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- PANEL C: BẢNG ĐIỂM -->
+      <div id="game-panel-scores" class="hidden space-y-3.5">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800">Bảng xếp hạng tích lũy</h3>
+            <button id="btn-reset-scores" type="button" class="hidden min-h-[38px] px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition active:scale-95">
+              Đặt lại điểm
+            </button>
+          </div>
+          <div id="scores-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- PANEL D: THEO DÕI NGƯỜI CHƠI -->
+      <div id="game-panel-players" class="hidden space-y-3.5">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800">Trạng thái trực tiếp</h3>
+            <span id="live-player-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700">0</span>
+          </div>
+          <div id="live-players-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 4: KẾT THÚC PHÒNG -->
+    <section id="view-ended" class="hidden space-y-3.5 animate-slide">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/70 text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-800">Phòng chơi đã kết thúc</h2>
+          <p class="text-xs text-slate-500 mt-1">Bảng xếp hạng chung cuộc</p>
+        </div>
+        <div id="ended-leaderboard" class="space-y-2 text-left"></div>
+        <button id="btn-ended-home" type="button" class="w-full min-h-[48px] rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm shadow-sm transition active:scale-[0.98]">
+          Về trang chủ
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Thanh dưới cố định chứa nút BÁO KINH! -->
+  <div id="bottom-claim-bar" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg">
+    <div class="max-w-lg mx-auto px-3.5 py-2.5 flex items-center gap-2.5">
+      <div id="claim-bar-hint" class="hidden text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-2 shrink-0 animate-near">
+        Sắp Kinh!
+      </div>
+      <button id="btn-claim-kinh" type="button" class="flex-1 min-h-[50px] rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-base shadow-md transition active:scale-[0.98] disabled:opacity-50">
+        BÁO KINH!
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL CHÚC MỪNG NGƯỜI THẮNG -->
+  <div id="modal-winner" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-2xl animate-pop text-center">
+      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-2.5">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8M12 17v4M7 4h10l1 5a6 6 0 11-12 0l1-5z"/>
+        </svg>
+      </div>
+      <p class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Kinh hợp lệ!</p>
+      <h3 id="winner-modal-name" class="text-xl font-extrabold text-slate-800 mt-0.5">---</h3>
+      <p id="winner-modal-desc" class="text-xs text-slate-500 mt-1">Đã chiến thắng ván này (+1 điểm)</p>
+
+      <!-- Bảng thắng tô xanh lá đường thắng -->
+      <div id="winner-modal-board" class="grid gap-1.5 my-4"></div>
+
+      <div id="winner-host-actions" class="hidden space-y-2">
+        <button id="btn-winner-new-round" type="button" class="w-full min-h-[48px] rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm transition active:scale-[0.98]">
+          Ván mới (giữ điểm)
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-winner-lobby" type="button" class="min-h-[42px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+            Về phòng chờ
+          </button>
+          <button id="btn-winner-close" type="button" class="min-h-[42px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+            Đóng xem lại
+          </button>
+        </div>
+      </div>
+      <button id="btn-winner-player-close" type="button" class="hidden w-full min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+        Đóng
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL BÁO KINH HỐ (SAI) -->
+  <div id="modal-false-claim" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-xs shadow-2xl animate-shake text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-2.5">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </div>
+      <h3 class="text-base font-extrabold text-rose-600">Báo Kinh hố!</h3>
+      <p id="false-claim-text" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
+      <button id="btn-close-false-claim" type="button" class="mt-4 w-full min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition">
+        Tiếp tục chơi
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL TỰ CHỌN SỐ CHO Ô -->
+  <div id="modal-edit-cell" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-xs shadow-2xl animate-pop">
+      <h3 class="text-base font-bold text-slate-800">Tự chọn số cho ô</h3>
+      <p id="edit-cell-range" class="text-xs text-slate-500 mt-0.5 mb-3">Nhập số từ 1 đến 20 (không trùng)</p>
+      <input
+        id="input-cell-number"
+        type="number"
+        inputmode="numeric"
+        class="w-full min-h-[48px] px-4 rounded-xl bg-slate-50 border border-slate-200 text-center text-2xl font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+      />
+      <p id="edit-cell-error" class="hidden mt-2 text-xs font-semibold text-rose-600"></p>
+      <div class="grid grid-cols-2 gap-2 mt-4">
+        <button id="btn-edit-cancel" type="button" class="min-h-[44px] rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Hủy</button>
+        <button id="btn-edit-save" type="button" class="min-h-[44px] rounded-xl bg-brand-500 text-white font-bold text-xs">Lưu số</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN TÙY CHỈNH (thay thế window.confirm) -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-xs shadow-2xl animate-pop">
+      <h3 id="confirm-title" class="text-base font-extrabold text-slate-800">Xác nhận</h3>
+      <p id="confirm-message" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
+      <label id="confirm-checkbox-wrap" class="hidden mt-3 flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+        <input id="confirm-checkbox" type="checkbox" class="w-4 h-4 rounded accent-brand-500" />
+        <span id="confirm-checkbox-label"></span>
+      </label>
+      <div class="grid grid-cols-2 gap-2 mt-4">
+        <button id="btn-confirm-cancel" type="button" class="min-h-[44px] rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Hủy</button>
+        <button id="btn-confirm-ok" type="button" class="min-h-[44px] rounded-xl bg-brand-500 text-white font-bold text-xs">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    // ================================================================
+    // BƯỚC 1: DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY
+    // (Lấy tại Firebase Console > Project settings > General > Your apps)
+    // ================================================================
+    const firebaseConfig = {
+  apiKey: "AIzaSyD68mM_Ydhn9Xg5_h2Hkgrf575ZU3Orc9s",
+  authDomain: "binggo-c4d34.firebaseapp.com",
+  projectId: "binggo-c4d34",
+  storageBucket: "binggo-c4d34.firebasestorage.app",
+  messagingSenderId: "296797335673",
+  appId: "1:296797335673:web:0532037c127503e07ca4a8",
+  measurementId: "G-R51621PXQS"
+};
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      onSnapshot,
+      collection,
+      writeBatch,
+      increment,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // ==================== TIỆN ÍCH AN TOÀN & HỖ TRỢ ====================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isConfigValid() {
+      const key = FIREBASE_CONFIG?.apiKey || '';
+      const proj = FIREBASE_CONFIG?.projectId || '';
+      return Boolean(key && proj && !key.includes('DAN_') && !proj.includes('DAN_'));
+    }
+
+    function getCleanInviteUrl(roomCode) {
+      return `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomCode)}`;
+    }
+
+    function checkHostEnvironmentWarning() {
+      const proto = window.location.protocol;
+      const host = window.location.hostname || '';
+      const isBad = proto === 'file:' || host.includes('scf.usercontent.goog') || host.includes('googleusercontent.com');
+      document.getElementById('env-warning').classList.toggle('hidden', !isBad);
+    }
+
+    function defaultMaxForSize(size) {
+      if (size === 3) return 20;
+      if (size === 4) return 30;
+      return 75;
+    }
+
+    function generateBoard(size, maxNum) {
+      const total = size * size;
+      const safeMax = Math.max(total, Number(maxNum) || defaultMaxForSize(size));
+      const pool = Array.from({ length: safeMax }, (_, i) => i + 1);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      const board = pool.slice(0, total);
+      if (size === 5) board[12] = 0; // Ô giữa là FREE
+      return board;
+    }
+
+    function isBoardValid(board, size, maxNum) {
+      const total = size * size;
+      if (!Array.isArray(board) || board.length !== total) return false;
+      const seen = new Set();
+      for (let i = 0; i < board.length; i++) {
+        const val = board[i];
+        if (size === 5 && i === 12) {
+          if (val !== 0) return false;
+          continue;
+        }
+        if (!Number.isInteger(val) || val < 1 || val > maxNum || seen.has(val)) return false;
+        seen.add(val);
+      }
+      return true;
+    }
+
+    function getWinLines(size) {
+      const lines = [];
+      for (let r = 0; r < size; r++) {
+        lines.push(Array.from({ length: size }, (_, c) => r * size + c));
+      }
+      for (let c = 0; c < size; c++) {
+        lines.push(Array.from({ length: size }, (_, r) => r * size + c));
+      }
+      lines.push(Array.from({ length: size }, (_, i) => i * size + i));
+      lines.push(Array.from({ length: size }, (_, i) => i * size + (size - 1 - i)));
+      return lines;
+    }
+
+    function evaluateBoard(board, calledNumbers, size, winRule) {
+      if (!Array.isArray(board) || board.length !== size * size) {
+        return { isWin: false, nearWin: false, lineIndices: [], matchedCount: 0 };
+      }
+      const calledSet = new Set(calledNumbers || []);
+      const isHit = (idx) => board[idx] === 0 || calledSet.has(board[idx]);
+      const matchedCount = board.reduce((acc, _, i) => acc + (isHit(i) ? 1 : 0), 0);
+
+      if (winRule === 'full') {
+        const missing = board.length - matchedCount;
+        return {
+          isWin: missing === 0,
+          nearWin: missing === 1,
+          lineIndices: missing === 0 ? board.map((_, i) => i) : [],
+          matchedCount,
+        };
+      }
+
+      const lines = getWinLines(size);
+      let isWin = false;
+      let winLine = [];
+      let nearWin = false;
+      for (const line of lines) {
+        const missing = line.filter((idx) => !isHit(idx)).length;
+        if (missing === 0 && !isWin) {
+          isWin = true;
+          winLine = line;
+        } else if (missing === 1) {
+          nearWin = true;
+        }
+      }
+      return { isWin, nearWin: !isWin && nearWin, lineIndices: winLine, matchedCount };
+    }
+
+    // ==================== ÂM THANH WEB AUDIO API ====================
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+      function getCtx() {
+        if (!enabled) return null;
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+      return {
+        setEnabled(v) { enabled = v; },
+        isEnabled() { return enabled; },
+        pop() {
+          const c = getCtx(); if (!c) return;
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(520, c.currentTime);
+          o.frequency.exponentialRampToValueAtTime(760, c.currentTime + 0.06);
+          g.gain.setValueAtTime(0.09, c.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.08);
+          o.connect(g); g.connect(c.destination);
+          o.start(); o.stop(c.currentTime + 0.085);
+        },
+        roll() {
+          const c = getCtx(); if (!c) return;
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(420 + Math.random() * 200, c.currentTime);
+          g.gain.setValueAtTime(0.05, c.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.045);
+          o.connect(g); g.connect(c.destination);
+          o.start(); o.stop(c.currentTime + 0.05);
+        },
+        ding() {
+          const c = getCtx(); if (!c) return;
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(880, c.currentTime);
+          o.frequency.exponentialRampToValueAtTime(1175, c.currentTime + 0.14);
+          g.gain.setValueAtTime(0.14, c.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.32);
+          o.connect(g); g.connect(c.destination);
+          o.start(); o.stop(c.currentTime + 0.34);
+        },
+        nearBell() {
+          const c = getCtx(); if (!c) return;
+          [784, 988].forEach((f, i) => {
+            const o = c.createOscillator(), g = c.createGain();
+            o.type = 'sine';
+            const t = c.currentTime + i * 0.1;
+            o.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.11, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            o.connect(g); g.connect(c.destination);
+            o.start(t); o.stop(t + 0.24);
+          });
+        },
+        error() {
+          const c = getCtx(); if (!c) return;
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'sawtooth';
+          o.frequency.setValueAtTime(210, c.currentTime);
+          o.frequency.linearRampToValueAtTime(140, c.currentTime + 0.22);
+          g.gain.setValueAtTime(0.09, c.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.25);
+          o.connect(g); g.connect(c.destination);
+          o.start(); o.stop(c.currentTime + 0.26);
+        },
+        win() {
+          const c = getCtx(); if (!c) return;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const o = c.createOscillator(), g = c.createGain();
+            o.type = 'triangle';
+            const t = c.currentTime + i * 0.11;
+            o.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.15, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+            o.connect(g); g.connect(c.destination);
+            o.start(t); o.stop(t + 0.46);
+          });
+        }
+      };
+    })();
+
+    // ==================== HIỆU ỨNG PHÁO GIẤY ====================
+    function fireConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#3B71B8', '#F59E0B', '#10B981', '#EC4899', '#60A5FA'];
+      const parts = Array.from({ length: 95 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -15 - Math.random() * 120,
+        r: 4 + Math.random() * 5,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4,
+        rot: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 8,
+      }));
+      let frame = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts.forEach((p) => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.65);
+          ctx.restore();
+        });
+        if (++frame < 160) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      tick();
+    }
+
+    // ==================== UI HELPERS ====================
+    function setConnStatus(status, text) {
+      const dot = document.getElementById('conn-dot');
+      const label = document.getElementById('conn-text');
+      const colors = {
+        ok: 'bg-emerald-300',
+        pending: 'bg-amber-300',
+        error: 'bg-rose-400',
+      };
+      dot.className = `w-2 h-2 rounded-full shrink-0 ${colors[status] || colors.pending}`;
+      label.textContent = text;
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        info: 'bg-slate-800 text-white',
+        success: 'bg-emerald-600 text-white',
+        warn: 'bg-amber-500 text-white',
+        error: 'bg-rose-600 text-white',
+      };
+      el.className = `px-4 py-2.5 rounded-2xl text-xs font-bold text-center shadow-lg animate-pop ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2700);
+    }
+
+    function copyText(text, successMsg = 'Đã sao chép link mời!') {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'success')).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch {
+        showToast('Không thể sao chép tự động', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showConfirm({ title, message, okText = 'Đồng ý', okClass = 'bg-brand-500', checkboxLabel = '', onOk }) {
+      const modal = document.getElementById('modal-confirm');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const okBtn = document.getElementById('btn-confirm-ok');
+      okBtn.textContent = okText;
+      okBtn.className = `min-h-[44px] rounded-xl text-white font-bold text-xs ${okClass}`;
+      const cbWrap = document.getElementById('confirm-checkbox-wrap');
+      const cb = document.getElementById('confirm-checkbox');
+      if (checkboxLabel) {
+        cbWrap.classList.remove('hidden');
+        document.getElementById('confirm-checkbox-label').textContent = checkboxLabel;
+        cb.checked = false;
+      } else {
+        cbWrap.classList.add('hidden');
+      }
+      modal.classList.remove('hidden');
+      document.getElementById('btn-confirm-cancel').onclick = () => modal.classList.add('hidden');
+      okBtn.onclick = () => {
+        modal.classList.add('hidden');
+        onOk(checkboxLabel ? cb.checked : false);
+      };
+    }
+
+    function friendlyFirebaseError(err) {
+      const code = err?.code || '';
+      if (code === 'auth/operation-not-allowed') {
+        return 'Bạn chưa bật Đăng nhập ẩn danh (Authentication > Anonymous) trên Firebase Console.';
+      }
+      if (code === 'permission-denied') {
+        return 'Không có quyền truy cập Firestore (permission-denied). Hãy kiểm tra lại Firestore Security Rules.';
+      }
+      if (code === 'auth/invalid-api-key') {
+        return 'API Key trong FIREBASE_CONFIG không hợp lệ. Vui lòng kiểm tra lại.';
+      }
+      return err?.message || 'Lỗi kết nối Firebase.';
+    }
+
+    // ==================== BIẾN TRẠNG THÁI CHÍNH ====================
+    let app = null;
+    let auth = null;
+    let db = null;
+
+    const state = {
+      isDemoMode: false,
+      uid: null,
+      playerName: localStorage.getItem('bingo_v2_name') || '',
+      homeTab: 'create',
+      roomCode: null,
+      room: null,
+      players: [],
+      unsubRoom: null,
+      unsubPlayers: null,
+      customMode: false,
+      editingCellIdx: null,
+      gameTab: 'play',
+      allNumbersOpen: false,
+      hintCalled: false,
+      isRolling: false,
+      autoTimer: null,
+      autoTickTimer: null,
+      autoRemainingSec: 0,
+      claimProcessing: false,
+      seenWinnerKey: null,
+      seenFalseClaimId: null,
+      lastNearIds: new Set(),
+      qrForCode: null,
+    };
+
+    const views = {
+      setup: document.getElementById('view-setup'),
+      loading: document.getElementById('view-loading'),
+      home: document.getElementById('view-home'),
+      lobby: document.getElementById('view-lobby'),
+      game: document.getElementById('view-game'),
+      ended: document.getElementById('view-ended'),
+    };
+
+    function showView(name) {
+      Object.entries(views).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
+      document.getElementById('btn-header-leave').classList.toggle('hidden', name !== 'lobby' && name !== 'game');
+      const showClaim = name === 'game' && state.room?.status === 'playing' && canMePlay();
+      document.getElementById('bottom-claim-bar').classList.toggle('hidden', !showClaim);
+    }
+
+    function roomRef(code) { return doc(db, 'rooms', code); }
+    function playersCol(code) { return collection(db, 'rooms', code, 'players'); }
+    function playerRef(code, uid) { return doc(db, 'rooms', code, 'players', uid); }
+
+    function getMe() { return state.players.find((p) => p.uid === state.uid) || null; }
+    function isHost() { return Boolean(state.room && state.room.hostUid === state.uid); }
+    function canMePlay() {
+      if (!state.room) return false;
+      if (!isHost()) return true;
+      return Boolean(state.room.hostPlays);
+    }
+
+    // ==================== CHẾ ĐỘ XEM THỬ OFFLINE ====================
+    function startDemoMode() {
+      state.isDemoMode = true;
+      state.uid = 'demo_host';
+      state.playerName = 'Bạn (Xem thử)';
+      state.roomCode = '4829';
+      state.room = {
+        code: '4829',
+        hostUid: 'demo_host',
+        status: 'lobby',
+        gridSize: 3,
+        maxNum: 20,
+        winRule: 'line',
+        hostPlays: true,
+        calledNumbers: [],
+        currentNumber: null,
+        autoInterval: 0,
+        round: 1,
+        winner: null,
+        falseClaim: null,
+      };
+      state.players = [
+        { uid: 'demo_host', name: 'Bạn (Xem thử)', isHost: true, isPlaying: true, board: generateBoard(3, 20), marks: [], nearWin: false, score: 1, claimStatus: 'none', joinedAt: 1 },
+        { uid: 'demo_p2', name: 'Minh Anh', isHost: false, isPlaying: true, board: generateBoard(3, 20), marks: [], nearWin: false, score: 0, claimStatus: 'none', joinedAt: 2 },
+        { uid: 'demo_p3', name: 'Hoàng Nam', isHost: false, isPlaying: true, board: generateBoard(3, 20), marks: [], nearWin: false, score: 0, claimStatus: 'none', joinedAt: 3 },
+      ];
+      setConnStatus('pending', 'Chế độ xem thử');
+      showToast('Đang xem giao diện minh họa offline', 'info');
+      renderAll();
+    }
+
+    // ==================== KHỞI TẠO FIREBASE ====================
+    function initApp() {
+      checkHostEnvironmentWarning();
+      document.getElementById('input-player-name').value = state.playerName;
+
+      // Xử lý ?room=XXXX trên URL
+      const params = new URLSearchParams(window.location.search);
+      const urlRoom = (params.get('room') || '').trim();
+      if (/^\d{4}$/.test(urlRoom)) {
+        state.homeTab = 'join';
+        document.getElementById('input-room-code').value = urlRoom;
+        setTimeout(() => document.getElementById('input-player-name').focus(), 200);
+      }
+      renderHomeTabs();
+
+      if (!isConfigValid()) {
+        setConnStatus('error', 'Chưa cấu hình Firebase');
+        showView('setup');
+        return;
+      }
+
+      try {
+        app = initializeApp(FIREBASE_CONFIG);
+        auth = getAuth(app);
+        db = getFirestore(app);
+      } catch (err) {
+        setConnStatus('error', 'Lỗi cấu hình');
+        const detail = document.getElementById('setup-error-detail');
+        detail.textContent = friendlyFirebaseError(err);
+        detail.classList.remove('hidden');
+        showView('setup');
+        return;
+      }
+
+      setConnStatus('pending', 'Đang kết nối...');
+      showView('loading');
+
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          state.uid = user.uid;
+          setConnStatus('ok', 'Đã kết nối');
+          await checkLastRoom();
+          showView('home');
+        } else {
+          try {
+            await signInAnonymously(auth);
+          } catch (err) {
+            console.error(err);
+            setConnStatus('error', 'Lỗi đăng nhập');
+            showToast(friendlyFirebaseError(err), 'error');
+            const detail = document.getElementById('setup-error-detail');
+            detail.textContent = friendlyFirebaseError(err);
+            detail.classList.remove('hidden');
+            showView('setup');
+          }
+        }
+      });
+    }
+
+    async function checkLastRoom() {
+      const lastCode = localStorage.getItem('bingo_v2_last_room');
+      const card = document.getElementById('rejoin-card');
+      if (!lastCode || !/^\d{4}$/.test(lastCode) || !db) {
+        card.classList.add('hidden');
+        return;
+      }
+      try {
+        const snap = await getDoc(roomRef(lastCode));
+        if (snap.exists() && snap.data().status !== 'ended') {
+          document.getElementById('rejoin-code').textContent = lastCode;
+          card.classList.remove('hidden');
+        } else {
+          localStorage.removeItem('bingo_v2_last_room');
+          card.classList.add('hidden');
+        }
+      } catch (err) {
+        card.classList.add('hidden');
+      }
+    }
+
+    // ==================== TẠO / VÀO / RỜI PHÒNG ====================
+    async function generateUniqueCode() {
+      for (let i = 0; i < 10; i++) {
+        const code = String(Math.floor(1000 + Math.random() * 9000));
+        const snap = await getDoc(roomRef(code));
+        if (!snap.exists()) return code;
+      }
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    async function handleCreateRoom() {
+      const name = document.getElementById('input-player-name').value.trim();
+      if (!name) return showToast('Vui lòng nhập tên hiển thị của bạn!', 'warn');
+      if (!state.uid || !db) return showToast('Chưa kết nối Firebase!', 'error');
+
+      state.playerName = name;
+      localStorage.setItem('bingo_v2_name', name);
+
+      try {
+        showView('loading');
+        const code = await generateUniqueCode();
+        const size = 3;
+        const maxNum = 20;
+        const now = Date.now();
+
+        await setDoc(roomRef(code), {
+          code,
+          hostUid: state.uid,
+          status: 'lobby',
+          gridSize: size,
+          maxNum,
+          winRule: 'line',
+          hostPlays: true,
+          calledNumbers: [],
+          currentNumber: null,
+          autoInterval: 0,
+          round: 1,
+          winner: null,
+          falseClaim: null,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+
+        await setDoc(playerRef(code, state.uid), {
+          uid: state.uid,
+          name,
+          isHost: true,
+          isPlaying: true,
+          board: generateBoard(size, maxNum),
+          marks: [],
+          nearWin: false,
+          score: 0,
+          claimStatus: 'none',
+          claimedAt: null,
+          joinedAt: now,
+          updatedAt: now,
+        });
+
+        attachRoom(code);
+      } catch (err) {
+        console.error(err);
+        showToast(friendlyFirebaseError(err), 'error');
+        showView('home');
+      }
+    }
+
+    async function handleJoinRoom(codeOverride) {
+      const code = (codeOverride || document.getElementById('input-room-code').value).trim();
+      if (!/^\d{4}$/.test(code)) return showToast('Mã phòng phải gồm 4 chữ số!', 'warn');
+      const name = document.getElementById('input-player-name').value.trim() || state.playerName;
+      if (!name) {
+        document.getElementById('input-player-name').focus();
+        return showToast('Vui lòng nhập tên hiển thị!', 'warn');
+      }
+      if (!state.uid || !db) return showToast('Chưa kết nối Firebase!', 'error');
+
+      state.playerName = name;
+      localStorage.setItem('bingo_v2_name', name);
+
+      try {
+        showView('loading');
+        const snap = await getDoc(roomRef(code));
+        if (!snap.exists()) {
+          showView('home');
+          return showToast(`Không tìm thấy phòng ${code}!`, 'error');
+        }
+        const room = snap.data();
+        if (room.status === 'ended') {
+          showView('home');
+          return showToast(`Phòng ${code} đã kết thúc.`, 'warn');
+        }
+
+        const pSnap = await getDoc(playerRef(code, state.uid));
+        const now = Date.now();
+        if (!pSnap.exists()) {
+          const size = room.gridSize || 3;
+          const maxNum = room.maxNum || defaultMaxForSize(size);
+          await setDoc(playerRef(code, state.uid), {
+            uid: state.uid,
+            name,
+            isHost: room.hostUid === state.uid,
+            isPlaying: true,
+            board: generateBoard(size, maxNum),
+            marks: size === 5 ? [12] : [],
+            nearWin: false,
+            score: 0,
+            claimStatus: 'none',
+            claimedAt: null,
+            joinedAt: now,
+            updatedAt: now,
+          });
+        } else {
+          await updateDoc(playerRef(code, state.uid), { name, updatedAt: now });
+        }
+
+        attachRoom(code);
+      } catch (err) {
+        console.error(err);
+        showToast(friendlyFirebaseError(err), 'error');
+        showView('home');
+      }
+    }
+
+    function detachRoom() {
+      stopAutoDraw();
+      if (state.unsubRoom) { state.unsubRoom(); state.unsubRoom = null; }
+      if (state.unsubPlayers) { state.unsubPlayers(); state.unsubPlayers = null; }
+      state.roomCode = null;
+      state.room = null;
+      state.players = [];
+      state.isDemoMode = false;
+      state.qrForCode = null;
+      state.seenWinnerKey = null;
+      state.seenFalseClaimId = null;
+      state.lastNearIds.clear();
+      document.getElementById('modal-winner').classList.add('hidden');
+      document.getElementById('modal-false-claim').classList.add('hidden');
+    }
+
+    function attachRoom(code) {
+      detachRoom();
+      state.roomCode = code;
+      localStorage.setItem('bingo_v2_last_room', code);
+
+      state.unsubRoom = onSnapshot(roomRef(code), (snap) => {
+        if (!snap.exists()) {
+          showToast('Phòng chơi không còn tồn tại.', 'warn');
+          localStorage.removeItem('bingo_v2_last_room');
+          detachRoom();
+          showView('home');
+          return;
+        }
+        const prev = state.room;
+        state.room = snap.data();
+
+        // Phát âm thanh khi có số mới quay
+        if (prev && state.room.status === 'playing' && (state.room.calledNumbers?.length || 0) > (prev.calledNumbers?.length || 0)) {
+          SoundFX.ding();
+          const ball = document.getElementById('current-ball');
+          ball.classList.remove('animate-pop');
+          void ball.offsetWidth;
+          ball.classList.add('animate-pop');
+          syncMyNearWin();
+        }
+
+        // Khi có người thắng mới
+        if (state.room.winner) {
+          const wKey = `${state.room.round}_${state.room.winner.uid}_${state.room.winner.at}`;
+          if (wKey !== state.seenWinnerKey) {
+            state.seenWinnerKey = wKey;
+            stopAutoDraw();
+            SoundFX.win();
+            fireConfetti();
+            showWinnerModal();
+          }
+        } else {
+          state.seenWinnerKey = null;
+          document.getElementById('modal-winner').classList.add('hidden');
+        }
+
+        // Khi có người báo Kinh hố
+        if (state.room.falseClaim && state.room.falseClaim.id !== state.seenFalseClaimId) {
+          state.seenFalseClaimId = state.room.falseClaim.id;
+          SoundFX.error();
+          document.getElementById('false-claim-text').textContent = `${state.room.falseClaim.name} báo Kinh hố! Chưa đủ số theo luật.`;
+          document.getElementById('modal-false-claim').classList.remove('hidden');
+        }
+
+        renderAll();
+      }, (err) => {
+        console.error(err);
+        showToast(friendlyFirebaseError(err), 'error');
+      });
+
+      state.unsubPlayers = onSnapshot(playersCol(code), (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push(d.data()));
+        list.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+        state.players = list;
+
+        // Quản trò tự động lắng nghe người SẮP KINH & xác minh BÁO KINH
+        if (state.room && state.room.status === 'playing') {
+          list.forEach((p) => {
+            if (p.nearWin && !state.lastNearIds.has(p.uid)) {
+              state.lastNearIds.add(p.uid);
+              SoundFX.nearBell();
+              showToast(`${p.name} sắp KINH!`, 'warn');
+            } else if (!p.nearWin) {
+              state.lastNearIds.delete(p.uid);
+            }
+          });
+          if (isHost()) processPendingClaims();
+        }
+
+        renderAll();
+      }, (err) => {
+        console.error(err);
+      });
+    }
+
+    // ==================== XÁC MINH BÁO KINH (CHỈ MÁY QUẢN TRÒ CHẠY) ====================
+    async function processPendingClaims() {
+      if (!isHost() || !state.room || state.room.winner || state.claimProcessing) return;
+      const pending = state.players
+        .filter((p) => p.claimStatus === 'claimed')
+        .sort((a, b) => (a.claimedAt || 0) - (b.claimedAt || 0));
+      if (pending.length === 0) return;
+
+      state.claimProcessing = true;
+      const claimant = pending[0];
+      try {
+        const check = evaluateBoard(claimant.board, state.room.calledNumbers || [], state.room.gridSize, state.room.winRule);
+        if (check.isWin) {
+          stopAutoDraw();
+          const batch = writeBatch(db);
+          batch.update(roomRef(state.roomCode), {
+            winner: {
+              uid: claimant.uid,
+              name: claimant.name,
+              lineIndices: check.lineIndices,
+              rule: state.room.winRule,
+              round: state.room.round || 1,
+              at: Date.now(),
+            },
+            autoInterval: 0,
+            updatedAt: serverTimestamp(),
+          });
+          batch.update(playerRef(state.roomCode, claimant.uid), {
+            score: increment(1),
+            claimStatus: 'winner',
+            updatedAt: Date.now(),
+          });
+          await batch.commit();
+        } else {
+          const batch = writeBatch(db);
+          batch.update(playerRef(state.roomCode, claimant.uid), {
+            claimStatus: 'invalid',
+            updatedAt: Date.now(),
+          });
+          batch.update(roomRef(state.roomCode), {
+            falseClaim: {
+              uid: claimant.uid,
+              name: claimant.name,
+              id: Date.now(),
+              at: Date.now(),
+            },
+            updatedAt: serverTimestamp(),
+          });
+          await batch.commit();
+        }
+      } catch (err) {
+        console.error('Lỗi xác minh báo Kinh:', err);
+        showToast(friendlyFirebaseError(err), 'error');
+      } finally {
+        state.claimProcessing = false;
+      }
+    }
+
+    async function syncMyNearWin() {
+      if (state.isDemoMode || !state.room || state.room.status !== 'playing') return;
+      const me = getMe();
+      if (!me || !canMePlay()) return;
+      const ev = evaluateBoard(me.board, state.room.calledNumbers || [], state.room.gridSize, state.room.winRule);
+      if (ev.nearWin !== Boolean(me.nearWin)) {
+        try {
+          await updateDoc(playerRef(state.roomCode, state.uid), {
+            nearWin: ev.nearWin,
+            updatedAt: Date.now(),
+          });
+        } catch (err) {}
+      }
+    }
+
+    // ==================== RENDER GIAO DIỆN ====================
+    function renderHomeTabs() {
+      const isCreate = state.homeTab === 'create';
+      document.getElementById('home-tab-create').className = `min-h-[44px] rounded-xl text-xs sm:text-sm font-bold transition ${
+        isCreate ? 'bg-white text-brand-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+      }`;
+      document.getElementById('home-tab-join').className = `min-h-[44px] rounded-xl text-xs sm:text-sm font-bold transition ${
+        !isCreate ? 'bg-white text-brand-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+      }`;
+      document.getElementById('home-panel-create').classList.toggle('hidden', !isCreate);
+      document.getElementById('home-panel-join').classList.toggle('hidden', isCreate);
+    }
+
+    function renderAll() {
+      if (!state.room) return;
+      const st = state.room.status;
+      if (st === 'lobby') {
+        showView('lobby');
+        renderLobby();
+      } else if (st === 'playing') {
+        showView('game');
+        renderGame();
+      } else if (st === 'ended') {
+        showView('ended');
+        renderEnded();
+      }
+    }
+
+    function renderLobby() {
+      const r = state.room;
+      const me = getMe();
+      const host = isHost();
+
+      document.getElementById('lobby-room-code').textContent = r.code;
+      const inviteUrl = getCleanInviteUrl(r.code);
+      document.getElementById('invite-url-preview').textContent = inviteUrl;
+
+      if (state.qrForCode !== r.code && window.QRCode) {
+        const box = document.getElementById('qr-code-box');
+        box.innerHTML = '';
+        new QRCode(box, {
+          text: inviteUrl,
+          width: 170,
+          height: 170,
+          colorDark: '#1E293B',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.M,
+        });
+        state.qrForCode = r.code;
+      }
+
+      document.getElementById('lobby-config-badge').textContent = host ? 'Bạn là Quản trò' : 'Chỉ Quản trò';
+      document.querySelectorAll('.btn-cfg-size').forEach((btn) => {
+        const active = Number(btn.dataset.size) === r.gridSize;
+        btn.disabled = !host;
+        btn.className = `btn-cfg-size min-h-[52px] rounded-xl border text-xs font-bold transition ${
+          active ? 'bg-brand-500 text-white border-brand-500 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200'
+        } ${!host ? 'opacity-70 cursor-default' : 'active:scale-95'}`;
+      });
+      document.querySelectorAll('.btn-cfg-rule').forEach((btn) => {
+        const active = btn.dataset.rule === r.winRule;
+        btn.disabled = !host;
+        btn.className = `btn-cfg-rule min-h-[44px] rounded-xl border text-xs font-bold transition ${
+          active ? 'bg-brand-500 text-white border-brand-500 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200'
+        } ${!host ? 'opacity-70 cursor-default' : 'active:scale-95'}`;
+      });
+
+      const maxInput = document.getElementById('input-max-num');
+      maxInput.value = r.maxNum;
+      maxInput.disabled = !host;
+      document.getElementById('btn-apply-max-num').disabled = !host;
+      document.getElementById('btn-apply-max-num').classList.toggle('opacity-50', !host);
+
+      const hostPlaysCb = document.getElementById('toggle-host-plays');
+      hostPlaysCb.checked = Boolean(r.hostPlays);
+      hostPlaysCb.disabled = !host;
+
+      // Bảng cá nhân ở phòng chờ
+      const myBoardCard = document.getElementById('lobby-myboard-card');
+      myBoardCard.classList.toggle('hidden', !canMePlay());
+      if (canMePlay() && me?.board) {
+        const grid = document.getElementById('lobby-board-grid');
+        grid.style.gridTemplateColumns = `repeat(${r.gridSize}, minmax(0, 1fr))`;
+        document.getElementById('btn-lobby-custom').className = `min-h-[40px] px-2.5 rounded-xl text-xs font-bold transition active:scale-95 ${
+          state.customMode ? 'bg-amber-500 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+        }`;
+        document.getElementById('lobby-board-hint').textContent = state.customMode
+          ? `Chạm từng ô để nhập số (1–${r.maxNum})`
+          : 'Có thể đổi ngẫu nhiên hoặc tự chọn số';
+
+        grid.innerHTML = '';
+        me.board.forEach((val, idx) => {
+          const isFree = r.gridSize === 5 && idx === 12;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `bingo-cell rounded-xl font-extrabold flex items-center justify-center border transition ${
+            r.gridSize === 3 ? 'text-2xl' : r.gridSize === 4 ? 'text-lg' : 'text-sm'
+          } ${
+            isFree
+              ? 'bg-brand-100 border-brand-200 text-brand-700 text-[10px]'
+              : state.customMode
+                ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
+                : 'bg-slate-50 border-slate-200 text-slate-800'
+          }`;
+          btn.textContent = isFree ? 'FREE' : val;
+          if (!isFree && state.customMode) {
+            btn.onclick = () => openEditCellModal(idx, val);
+          }
+          grid.appendChild(btn);
+        });
+      }
+
+      // Danh sách người chơi
+      document.getElementById('lobby-player-count').textContent = `${state.players.length} người`;
+      document.getElementById('lobby-players-list').innerHTML = state.players.map((p) => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0">
+              ${escapeHtml((p.name || '?')[0].toUpperCase())}
+            </span>
+            <span class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(p.name)}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${p.uid === r.hostUid ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Quản trò</span>' : ''}
+            ${p.score > 0 ? `<span class="text-xs font-bold text-brand-600">${p.score}đ</span>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('lobby-host-actions').classList.toggle('hidden', !host);
+      document.getElementById('lobby-wait-msg').classList.toggle('hidden', host);
+    }
+
+    function renderGame() {
+      const r = state.room;
+      const host = isHost();
+      const showHostBoardTab = host && r.hostPlays;
+
+      // Cấu hình subtabs
+      const tabContainer = document.getElementById('game-subtabs');
+      tabContainer.className = `bg-white p-1 rounded-2xl border border-slate-200/80 shadow-sm grid gap-1 ${showHostBoardTab ? 'grid-cols-4' : 'grid-cols-3'}`;
+      document.querySelector('[data-gtab="board"]').classList.toggle('hidden', !showHostBoardTab);
+      if (!showHostBoardTab && state.gameTab === 'board') state.gameTab = 'play';
+
+      document.querySelectorAll('.game-tab-btn').forEach((btn) => {
+        const active = btn.dataset.gtab === state.gameTab;
+        btn.className = `game-tab-btn min-h-[42px] rounded-xl text-[11px] sm:text-xs font-bold transition ${
+          btn.dataset.gtab === 'board' && !showHostBoardTab ? 'hidden' : ''
+        } ${active ? 'bg-brand-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'}`;
+      });
+
+      document.getElementById('game-panel-play').classList.toggle('hidden', state.gameTab !== 'play');
+      document.getElementById('game-panel-board').classList.toggle('hidden', state.gameTab !== 'board');
+      document.getElementById('game-panel-scores').classList.toggle('hidden', state.gameTab !== 'scores');
+      document.getElementById('game-panel-players').classList.toggle('hidden', state.gameTab !== 'players');
+
+      // Đặt vị trí boardCard linh hoạt
+      const boardCard = document.getElementById('player-board-card');
+      const inlineSlot = document.getElementById('player-board-inline-slot');
+      const boardPanel = document.getElementById('game-panel-board');
+      if (host) {
+        boardCard.classList.toggle('hidden', !r.hostPlays);
+        boardPanel.appendChild(boardCard);
+      } else {
+        boardCard.classList.remove('hidden');
+        inlineSlot.appendChild(boardCard);
+      }
+
+      // Số vừa quay & lịch sử
+      const called = r.calledNumbers || [];
+      const calledSet = new Set(called);
+      document.getElementById('game-round-label').textContent = `Ván ${r.round || 1}`;
+      document.getElementById('game-called-count').textContent = `Đã quay: ${called.length}/${r.maxNum}`;
+      if (!state.isRolling) {
+        document.getElementById('current-ball').textContent = r.currentNumber ?? '--';
+      }
+
+      const recentStrip = document.getElementById('recent-numbers-strip');
+      if (called.length === 0) {
+        recentStrip.innerHTML = '<span class="text-xs text-slate-400">Chưa quay số...</span>';
+      } else {
+        recentStrip.innerHTML = [...called].slice(-5).reverse().map((num, idx) => `
+          <span class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-xs font-extrabold ${
+            idx === 0 ? 'bg-amber-500 text-white shadow-sm' : 'bg-brand-50 text-brand-700 border border-brand-200'
+          }">${num}</span>
+        `).join('');
+      }
+
+      // Bảng tổng số đã quay
+      const allGrid = document.getElementById('all-numbers-grid');
+      const cols = r.maxNum <= 25 ? 5 : r.maxNum <= 40 ? 8 : 10;
+      allGrid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+      let html = '';
+      for (let i = 1; i <= r.maxNum; i++) {
+        const isCur = i === r.currentNumber;
+        const isHit = calledSet.has(i);
+        html += `<div class="h-8 rounded-lg text-xs font-bold flex items-center justify-center ${
+          isCur ? 'bg-amber-500 text-white shadow-sm' : isHit ? 'bg-brand-500 text-white' : 'bg-slate-100 text-slate-400'
+        }">${i}</div>`;
+      }
+      allGrid.innerHTML = html;
+
+      // Điều khiển Quản trò
+      document.getElementById('host-controls-card').classList.toggle('hidden', !host);
+      if (host) {
+        const drawBtn = document.getElementById('btn-draw-next');
+        drawBtn.disabled = called.length >= r.maxNum || Boolean(r.winner) || state.isRolling;
+        drawBtn.textContent = called.length >= r.maxNum ? 'Đã quay hết số' : 'Quay số';
+        document.querySelectorAll('.btn-auto-mode').forEach((btn) => {
+          const sec = Number(btn.dataset.auto);
+          const active = sec === (r.autoInterval || 0);
+          btn.className = `btn-auto-mode min-h-[42px] rounded-xl border text-xs font-bold transition active:scale-95 ${
+            active ? 'bg-brand-500 text-white border-brand-500' : 'bg-slate-50 text-slate-600 border-slate-200'
+          }`;
+        });
+      }
+
+      // Render bảng Bingo của tôi
+      const me = getMe();
+      if (me && canMePlay() && me.board) {
+        document.getElementById('player-rule-badge').textContent = r.winRule === 'full' ? 'Luật: Đầy bảng' : 'Luật: 1 đường thẳng';
+        const grid = document.getElementById('player-board-grid');
+        grid.style.gridTemplateColumns = `repeat(${r.gridSize}, minmax(0, 1fr))`;
+        const marksSet = new Set(me.marks || []);
+        grid.innerHTML = '';
+
+        me.board.forEach((val, idx) => {
+          const isFree = r.gridSize === 5 && idx === 12;
+          const isMarked = isFree || marksSet.has(idx);
+          const isCalled = !isFree && calledSet.has(val);
+          const showHint = state.hintCalled && isCalled && !isMarked;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `bingo-cell rounded-2xl font-extrabold flex items-center justify-center border-2 transition active:scale-95 ${
+            r.gridSize === 3 ? 'text-3xl' : r.gridSize === 4 ? 'text-xl' : 'text-base'
+          } ${
+            isFree
+              ? 'bg-brand-500 border-brand-500 text-white text-xs'
+              : isMarked
+                ? 'bg-brand-500 border-brand-600 text-white shadow-sm'
+                : showHint
+                  ? 'bg-brand-50 border-brand-300 text-brand-700'
+                  : 'bg-slate-50 border-slate-200 text-slate-800 hover:border-brand-300'
+          }`;
+          btn.textContent = isFree ? 'FREE' : val;
+          if (!isFree) btn.onclick = () => toggleMarkCell(idx);
+          grid.appendChild(btn);
+        });
+
+        const ev = evaluateBoard(me.board, called, r.gridSize, r.winRule);
+        document.getElementById('claim-bar-hint').classList.toggle('hidden', !ev.nearWin && !ev.isWin);
+        document.getElementById('claim-bar-hint').textContent = ev.isWin ? 'Đủ Kinh rồi!' : 'Sắp Kinh!';
+        document.getElementById('btn-claim-kinh').disabled = Boolean(r.winner) || me.claimStatus === 'claimed';
+      }
+
+      // Render Bảng điểm
+      renderScoresList('scores-list');
+      document.getElementById('btn-reset-scores').classList.toggle('hidden', !host);
+
+      // Render Theo dõi người chơi
+      document.getElementById('live-player-count').textContent = `${state.players.length} người`;
+      document.getElementById('live-players-list').innerHTML = state.players.map((p) => {
+        const isW = r.winner?.uid === p.uid;
+        return `
+          <div class="flex items-center justify-between px-3 py-2.5 rounded-xl border ${
+            isW ? 'bg-emerald-50 border-emerald-200' : p.nearWin ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-100'
+          }">
+            <div class="flex items-center gap-2 min-w-0">
+              ${p.isHost ? '<span class="text-amber-500 text-sm" title="Quản trò">👑</span>' : ''}
+              <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(p.name)}</span>
+              ${isW ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white">THẮNG</span>' : ''}
+              ${!isW && p.nearWin ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white animate-near">SẮP KINH!</span>' : ''}
+            </div>
+            <span class="text-sm font-extrabold text-brand-600 shrink-0">${p.score || 0}đ</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderScoresList(targetId) {
+      const ranked = [...state.players].sort((a, b) => (b.score || 0) - (a.score || 0));
+      document.getElementById(targetId).innerHTML = ranked.map((p, i) => `
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl ${
+          i === 0 && (p.score || 0) > 0 ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50 border border-slate-100'
+        }">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 text-center font-extrabold text-sm ${i === 0 && (p.score || 0) > 0 ? 'text-amber-600' : 'text-slate-400'}">#${i + 1}</span>
+            <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(p.name)}</span>
+            ${p.isHost ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600">QT</span>' : ''}
+          </div>
+          <span class="text-sm font-extrabold text-brand-600 shrink-0">${p.score || 0} điểm</span>
+        </div>
+      `).join('');
+    }
+
+    function showWinnerModal() {
+      const w = state.room?.winner;
+      if (!w) return;
+      document.getElementById('winner-modal-name').textContent = w.name;
+      document.getElementById('winner-modal-desc').textContent = `Ván ${w.round || 1} • ${w.rule === 'full' ? 'Đầy bảng' : '1 đường thẳng'} (+1 điểm)`;
+
+      const p = state.players.find((x) => x.uid === w.uid);
+      const grid = document.getElementById('winner-modal-board');
+      const lineSet = new Set(w.lineIndices || []);
+      grid.style.gridTemplateColumns = `repeat(${state.room.gridSize}, minmax(0, 1fr))`;
+      grid.innerHTML = (p?.board || []).map((val, idx) => {
+        const isFree = state.room.gridSize === 5 && idx === 12;
+        const isWinCell = lineSet.has(idx);
+        return `<div class="bingo-cell rounded-xl font-extrabold flex items-center justify-center text-sm ${
+          isWinCell ? 'bg-emerald-500 text-white shadow-sm' : 'bg-slate-100 text-slate-500'
+        }">${isFree ? 'FREE' : val}</div>`;
+      }).join('');
+
+      const host = isHost();
+      document.getElementById('winner-host-actions').classList.toggle('hidden', !host);
+      document.getElementById('btn-winner-player-close').classList.toggle('hidden', host);
+      document.getElementById('modal-winner').classList.remove('hidden');
+    }
+
+    function renderEnded() {
+      renderScoresList('ended-leaderboard');
+    }
+
+    // ==================== TƯƠNG TÁC NGƯỜI CHƠI ====================
+    async function toggleMarkCell(idx) {
+      const me = getMe();
+      if (!me) return;
+      const marks = new Set(me.marks || []);
+      if (marks.has(idx)) marks.delete(idx);
+      else marks.add(idx);
+      SoundFX.pop();
+
+      if (state.isDemoMode) {
+        me.marks = Array.from(marks);
+        renderGame();
+        return;
+      }
+      try {
+        await updateDoc(playerRef(state.roomCode, state.uid), {
+          marks: Array.from(marks),
+          updatedAt: Date.now(),
+        });
+      } catch (err) {
+        showToast(friendlyFirebaseError(err), 'error');
+      }
+    }
+
+    async function handleClaimKinh() {
+      const me = getMe();
+      if (!me || !state.room || state.room.winner) return;
+
+      if (state.isDemoMode) {
+        const check = evaluateBoard(me.board, state.room.calledNumbers, state.room.gridSize, state.room.winRule);
+        if (check.isWin) {
+          state.room.winner = { uid: me.uid, name: me.name, lineIndices: check.lineIndices, rule: state.room.winRule, round: state.room.round, at: Date.now() };
+          me.score = (me.score || 0) + 1;
+          SoundFX.win(); fireConfetti(); showWinnerModal(); renderGame();
+        } else {
+          SoundFX.error();
+          document.getElementById('false-claim-text').textContent = `${me.name} báo Kinh hố! Chưa đủ số theo luật.`;
+          document.getElementById('modal-false-claim').classList.remove('hidden');
+        }
+        return;
+      }
+
+      try {
+        await updateDoc(playerRef(state.roomCode, state.uid), {
+          claimStatus: 'claimed',
+          claimedAt: Date.now(),
+          updatedAt: Date.now(),
+        });
+        showToast('Đã gửi báo Kinh! Đang xác minh...', 'info');
+      } catch (err) {
+        showToast(friendlyFirebaseError(err), 'error');
+      }
+    }
+
+    // ==================== QUẢN TRÒ QUAY SỐ & TỰ QUAY ====================
+    async function drawNextNumber() {
+      if (!isHost() || !state.room || state.room.status !== 'playing' || state.room.winner || state.isRolling) return;
+      const calledSet = new Set(state.room.calledNumbers || []);
+      const remaining = [];
+      for (let i = 1; i <= state.room.maxNum; i++) {
+        if (!calledSet.has(i)) remaining.push(i);
+      }
+      if (remaining.length === 0) {
+        stopAutoDraw();
+        return showToast('Đã quay hết toàn bộ số!', 'warn');
+      }
+
+      const finalNum = remaining[Math.floor(Math.random() * remaining.length)];
+      state.isRolling = true;
+      const ball = document.getElementById('current-ball');
+
+      let step = 0;
+      const timer = setInterval(async () => {
+        ball.textContent = remaining[Math.floor(Math.random() * remaining.length)];
+        SoundFX.roll();
+        if (++step >= 7) {
+          clearInterval(timer);
+          state.isRolling = false;
+          ball.textContent = finalNum;
+          ball.classList.remove('animate-pop');
+          void ball.offsetWidth;
+          ball.classList.add('animate-pop');
+
+          if (state.isDemoMode) {
+            state.room.currentNumber = finalNum;
+            state.room.calledNumbers.push(finalNum);
+            SoundFX.ding();
+            renderGame();
+            return;
+          }
+          try {
+            await updateDoc(roomRef(state.roomCode), {
+              currentNumber: finalNum,
+              calledNumbers: [...(state.room.calledNumbers || []), finalNum],
+              updatedAt: serverTimestamp(),
+            });
+          } catch (err) {
+            showToast(friendlyFirebaseError(err), 'error');
+          }
+        }
+      }, 65);
+    }
+
+    function stopAutoDraw() {
+      if (state.autoTimer) { clearInterval(state.autoTimer); state.autoTimer = null; }
+      if (state.autoTickTimer) { clearInterval(state.autoTickTimer); state.autoTickTimer = null; }
+      document.getElementById('auto-progress-wrap').classList.add('hidden');
+      document.getElementById('auto-countdown-label').textContent = '';
+    }
+
+    async function setAutoInterval(seconds) {
+      stopAutoDraw();
+      if (!state.isDemoMode && isHost()) {
+        await updateDoc(roomRef(state.roomCode), { autoInterval: seconds, updatedAt: serverTimestamp() });
+      } else if (state.room) {
+        state.room.autoInterval = seconds;
+      }
+
+      if (seconds > 0) {
+        state.autoRemainingSec = seconds;
+        const bar = document.getElementById('auto-progress-bar');
+        const label = document.getElementById('auto-countdown-label');
+        document.getElementById('auto-progress-wrap').classList.remove('hidden');
+
+        state.autoTickTimer = setInterval(() => {
+          if (!state.room || state.room.status !== 'playing' || state.room.winner) {
+            stopAutoDraw();
+            return;
+          }
+          state.autoRemainingSec = Math.max(0, state.autoRemainingSec - 0.1);
+          label.textContent = `Quay sau ${state.autoRemainingSec.toFixed(1)}s`;
+          bar.style.width = `${(state.autoRemainingSec / seconds) * 100}%`;
+          if (state.autoRemainingSec <= 0) {
+            state.autoRemainingSec = seconds;
+            drawNextNumber();
+          }
+        }, 100);
+      }
+      renderGame();
+    }
+
+    async function startNewRound(regenBoards = false) {
+      stopAutoDraw();
+      const nextRound = (state.room.round || 1) + 1;
+      if (state.isDemoMode) {
+        state.room.round = nextRound;
+        state.room.calledNumbers = [];
+        state.room.currentNumber = null;
+        state.room.winner = null;
+        state.room.falseClaim = null;
+        state.room.autoInterval = 0;
+        state.room.status = 'playing';
+        state.players.forEach((p) => {
+          p.marks = state.room.gridSize === 5 ? [12] : [];
+          p.nearWin = false;
+          p.claimStatus = 'none';
+          if (regenBoards) p.board = generateBoard(state.room.gridSize, state.room.maxNum);
+        });
+        document.getElementById('modal-winner').classList.add('hidden');
+        renderAll();
+        return;
+      }
+      try {
+        const batch = writeBatch(db);
+        batch.update(roomRef(state.roomCode), {
+          status: 'playing',
+          round: nextRound,
+          calledNumbers: [],
+          currentNumber: null,
+          autoInterval: 0,
+          winner: null,
+          falseClaim: null,
+          updatedAt: serverTimestamp(),
+        });
+        state.players.forEach((p) => {
+          const update = {
+            marks: state.room.gridSize === 5 ? [12] : [],
+            nearWin: false,
+            claimStatus: 'none',
+            claimedAt: null,
+            updatedAt: Date.now(),
+          };
+          if (regenBoards) update.board = generateBoard(state.room.gridSize, state.room.maxNum);
+          batch.update(playerRef(state.roomCode, p.uid), update);
+        });
+        await batch.commit();
+        state.lastNearIds.clear();
+        showToast(`Bắt đầu ván ${nextRound}!`, 'success');
+      } catch (err) {
+        showToast(friendlyFirebaseError(err), 'error');
+      }
+    }
+
+    // ==================== SỬA Ô TỰ CHỌN ====================
+    function openEditCellModal(idx, currentVal) {
+      state.editingCellIdx = idx;
+      document.getElementById('edit-cell-range').textContent = `Nhập số từ 1 đến ${state.room.maxNum} (không trùng)`;
+      const input = document.getElementById('input-cell-number');
+      input.value = currentVal;
+      input.min = 1;
+      input.max = state.room.maxNum;
+      document.getElementById('edit-cell-error').classList.add('hidden');
+      document.getElementById('modal-edit-cell').classList.remove('hidden');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    // ==================== GẮN SỰ KIỆN ====================
+    document.getElementById('btn-demo-preview').onclick = startDemoMode;
+    document.getElementById('btn-sound').onclick = () => {
+      const next = !SoundFX.isEnabled();
+      SoundFX.setEnabled(next);
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !next);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', next);
+    };
+
+    document.getElementById('home-tab-create').onclick = () => { state.homeTab = 'create'; renderHomeTabs(); };
+    document.getElementById('home-tab-join').onclick = () => { state.homeTab = 'join'; renderHomeTabs(); };
+    document.getElementById('btn-create-room').onclick = handleCreateRoom;
+    document.getElementById('btn-join-room').onclick = () => handleJoinRoom();
+    document.getElementById('btn-rejoin').onclick = () => {
+      const code = localStorage.getItem('bingo_v2_last_room');
+      if (code) handleJoinRoom(code);
+    };
+
+    document.getElementById('btn-header-leave').onclick = () => {
+      showConfirm({
+        title: 'Rời khỏi phòng?',
+        message: 'Bạn có thể quay lại phòng bất cứ lúc nào nếu phòng chưa kết thúc.',
+        okText: 'Rời phòng',
+        onOk: () => {
+          detachRoom();
+          showView('home');
+        }
+      });
+    };
+
+    document.getElementById('btn-copy-link').onclick = () => copyText(getCleanInviteUrl(state.roomCode));
+    document.getElementById('btn-share-link').onclick = () => {
+      const url = getCleanInviteUrl(state.roomCode);
+      if (navigator.share) {
+        navigator.share({ title: `Vào phòng Bingo ${state.roomCode}`, text: `Tham gia chơi Bingo Lô Tô phòng ${state.roomCode}!`, url }).catch(() => {});
+      } else {
+        copyText(url);
+      }
+    };
+    document.getElementById('btn-toggle-qr').onclick = () => document.getElementById('qr-wrapper').classList.toggle('hidden');
+
+    // Cấu hình kích thước bảng
+    document.querySelectorAll('.btn-cfg-size').forEach((btn) => {
+      btn.onclick = async () => {
+        if (!isHost()) return;
+        const size = Number(btn.dataset.size);
+        const maxNum = defaultMaxForSize(size);
+        if (state.isDemoMode) {
+          state.room.gridSize = size; state.room.maxNum = maxNum;
+          state.players.forEach((p) => { p.board = generateBoard(size, maxNum); p.marks = size === 5 ? [12] : []; });
+          renderLobby(); return;
+        }
+        const batch = writeBatch(db);
+        batch.update(roomRef(state.roomCode), { gridSize: size, maxNum, updatedAt: serverTimestamp() });
+        state.players.forEach((p) => {
+          if (!isBoardValid(p.board, size, maxNum)) {
+            batch.update(playerRef(state.roomCode, p.uid), { board: generateBoard(size, maxNum), marks: size === 5 ? [12] : [] });
+          }
+        });
+        await batch.commit();
+      };
+    });
+
+    // Lưu phạm vi số tối đa
+    document.getElementById('btn-apply-max-num').onclick = async () => {
+      if (!isHost()) return;
+      const minAllowed = state.room.gridSize * state.room.gridSize;
+      const val = Number(document.getElementById('input-max-num').value);
+      if (!Number.isInteger(val) || val < minAllowed || val > 99) {
+        return showToast(`Phạm vi số phải từ ${minAllowed} đến 99!`, 'warn');
+      }
+      if (state.isDemoMode) {
+        state.room.maxNum = val;
+        state.players.forEach((p) => { if (!isBoardValid(p.board, state.room.gridSize, val)) p.board = generateBoard(state.room.gridSize, val); });
+        renderLobby(); return showToast(`Đã đổi phạm vi 1–${val}`, 'success');
+      }
+      const batch = writeBatch(db);
+      batch.update(roomRef(state.roomCode), { maxNum: val, updatedAt: serverTimestamp() });
+      state.players.forEach((p) => {
+        if (!isBoardValid(p.board, state.room.gridSize, val)) {
+          batch.update(playerRef(state.roomCode, p.uid), { board: generateBoard(state.room.gridSize, val), marks: state.room.gridSize === 5 ? [12] : [] });
+        }
+      });
+      await batch.commit();
+      showToast(`Đã cập nhật phạm vi 1–${val}`, 'success');
+    };
+
+    document.querySelectorAll('.btn-cfg-rule').forEach((btn) => {
+      btn.onclick = async () => {
+        if (!isHost()) return;
+        if (state.isDemoMode) { state.room.winRule = btn.dataset.rule; renderLobby(); return; }
+        await updateDoc(roomRef(state.roomCode), { winRule: btn.dataset.rule, updatedAt: serverTimestamp() });
+      };
+    });
+
+    document.getElementById('toggle-host-plays').onchange = async (e) => {
+      if (!isHost()) return;
+      const hostPlays = e.target.checked;
+      if (state.isDemoMode) { state.room.hostPlays = hostPlays; renderLobby(); return; }
+      const batch = writeBatch(db);
+      batch.update(roomRef(state.roomCode), { hostPlays, updatedAt: serverTimestamp() });
+      batch.update(playerRef(state.roomCode, state.uid), { isPlaying: hostPlays, updatedAt: Date.now() });
+      await batch.commit();
+    };
+
+    document.getElementById('btn-lobby-randomize').onclick = async () => {
+      const board = generateBoard(state.room.gridSize, state.room.maxNum);
+      SoundFX.pop();
+      if (state.isDemoMode) { getMe().board = board; renderLobby(); return; }
+      await updateDoc(playerRef(state.roomCode, state.uid), { board, marks: state.room.gridSize === 5 ? [12] : [], updatedAt: Date.now() });
+    };
+    document.getElementById('btn-lobby-custom').onclick = () => { state.customMode = !state.customMode; renderLobby(); };
+
+    document.getElementById('btn-edit-cancel').onclick = () => document.getElementById('modal-edit-cell').classList.add('hidden');
+    document.getElementById('btn-edit-save').onclick = async () => {
+      const val = Number(document.getElementById('input-cell-number').value);
+      const errEl = document.getElementById('edit-cell-error');
+      const me = getMe();
+      if (!Number.isInteger(val) || val < 1 || val > state.room.maxNum) {
+        errEl.textContent = `Số phải từ 1 đến ${state.room.maxNum}!`;
+        errEl.classList.remove('hidden'); return;
+      }
+      if (me.board.some((x, i) => x === val && i !== state.editingCellIdx)) {
+        errEl.textContent = `Số ${val} đã tồn tại trên bảng của bạn!`;
+        errEl.classList.remove('hidden'); return;
+      }
+      const next = [...me.board];
+      next[state.editingCellIdx] = val;
+      document.getElementById('modal-edit-cell').classList.add('hidden');
+      SoundFX.pop();
+      if (state.isDemoMode) { me.board = next; renderLobby(); return; }
+      await updateDoc(playerRef(state.roomCode, state.uid), { board: next, updatedAt: Date.now() });
+    };
+
+    document.getElementById('btn-start-game').onclick = async () => {
+      if (!isHost()) return;
+      if (state.isDemoMode) { state.room.status = 'playing'; renderAll(); return; }
+      await updateDoc(roomRef(state.roomCode), { status: 'playing', calledNumbers: [], currentNumber: null, winner: null, falseClaim: null, updatedAt: serverTimestamp() });
+    };
+
+    // Subtabs trong ván đấu
+    document.querySelectorAll('.game-tab-btn').forEach((btn) => {
+      btn.onclick = () => { state.gameTab = btn.dataset.gtab; renderGame(); };
+    });
+
+    document.getElementById('btn-toggle-all-numbers').onclick = () => {
+      state.allNumbersOpen = !state.allNumbersOpen;
+      document.getElementById('all-numbers-wrapper').classList.toggle('hidden', !state.allNumbersOpen);
+      document.getElementById('all-numbers-toggle-label').textContent = state.allNumbersOpen ? 'Ẩn bảng tổng số đã quay' : 'Xem bảng tổng số đã quay';
+    };
+
+    document.getElementById('btn-draw-next').onclick = drawNextNumber;
+    document.querySelectorAll('.btn-auto-mode').forEach((btn) => {
+      btn.onclick = () => setAutoInterval(Number(btn.dataset.auto));
+    });
+
+    document.getElementById('toggle-hint-called').onchange = (e) => { state.hintCalled = e.target.checked; renderGame(); };
+    document.getElementById('btn-claim-kinh').onclick = handleClaimKinh;
+
+    document.getElementById('btn-host-new-round').onclick = () => {
+      showConfirm({
+        title: 'Bắt đầu ván mới?',
+        message: 'Các số đã quay sẽ được đặt lại và điểm số tích lũy vẫn giữ nguyên.',
+        okText: 'Bắt đầu',
+        checkboxLabel: 'Đổi bảng mới ngẫu nhiên cho tất cả người chơi',
+        onOk: (regen) => startNewRound(regen),
+      });
+    };
+
+    document.getElementById('btn-host-back-lobby').onclick = async () => {
+      stopAutoDraw();
+      if (state.isDemoMode) { state.room.status = 'lobby'; state.room.winner = null; renderAll(); return; }
+      const batch = writeBatch(db);
+      batch.update(roomRef(state.roomCode), { status: 'lobby', calledNumbers: [], currentNumber: null, winner: null, falseClaim: null, autoInterval: 0, updatedAt: serverTimestamp() });
+      state.players.forEach((p) => {
+        batch.update(playerRef(state.roomCode, p.uid), { marks: state.room.gridSize === 5 ? [12] : [], nearWin: false, claimStatus: 'none', updatedAt: Date.now() });
+      });
+      await batch.commit();
+    };
+
+    document.getElementById('btn-host-end-room').onclick = () => {
+      showConfirm({
+        title: 'Kết thúc phòng chơi?',
+        message: 'Mọi người sẽ được đưa về bảng xếp hạng chung cuộc.',
+        okText: 'Kết thúc',
+        okClass: 'bg-rose-600',
+        onOk: async () => {
+          stopAutoDraw();
+          if (state.isDemoMode) { state.room.status = 'ended'; renderAll(); return; }
+          await updateDoc(roomRef(state.roomCode), { status: 'ended', autoInterval: 0, updatedAt: serverTimestamp() });
+        }
+      });
+    };
+
+    document.getElementById('btn-reset-scores').onclick = () => {
+      showConfirm({
+        title: 'Đặt lại toàn bộ điểm?',
+        message: 'Điểm số của tất cả người chơi sẽ trở về 0.',
+        okText: 'Đặt lại',
+        okClass: 'bg-rose-600',
+        onOk: async () => {
+          if (state.isDemoMode) { state.players.forEach((p) => p.score = 0); renderGame(); return; }
+          const batch = writeBatch(db);
+          state.players.forEach((p) => batch.update(playerRef(state.roomCode, p.uid), { score: 0, updatedAt: Date.now() }));
+          await batch.commit();
+          showToast('Đã đặt lại điểm về 0!', 'success');
+        }
+      });
+    };
+
+    document.getElementById('btn-winner-new-round').onclick = () => startNewRound(true);
+    document.getElementById('btn-winner-lobby').onclick = () => document.getElementById('btn-host-back-lobby').click();
+    document.getElementById('btn-winner-close').onclick = () => document.getElementById('modal-winner').classList.add('hidden');
+    document.getElementById('btn-winner-player-close').onclick = () => document.getElementById('modal-winner').classList.add('hidden');
+    document.getElementById('btn-close-false-claim').onclick = () => document.getElementById('modal-false-claim').classList.add('hidden');
+    document.getElementById('btn-ended-home').onclick = () => {
+      localStorage.removeItem('bingo_v2_last_room');
+      detachRoom();
+      showView('home');
+    };
+
+    window.addEventListener('load', initApp);
+  </script>
+</body>
+</html>
