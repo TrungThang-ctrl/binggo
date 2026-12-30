@@ -2,12 +2,15 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#3569AD" />
   <title>Bingo Lô Tô Cùng Guitar 3</title>
+  <!-- Favicon SVG nội tuyến (loại bỏ lỗi 404 favicon.ico) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233569AD'/%3E%3Cstop offset='100%25' stop-color='%235691D8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='14' y='14' width='36' height='36' rx='8' fill='none' stroke='white' stroke-width='3.5'/%3E%3Cline x1='26' y1='14' x2='26' y2='50' stroke='white' stroke-width='3'/%3E%3Cline x1='38' y1='14' x2='38' y2='50' stroke='white' stroke-width='3'/%3E%3Cline x1='14' y1='26' x2='50' y2='26' stroke='white' stroke-width='3'/%3E%3Cline x1='14' y1='38' x2='50' y2='38' stroke='white' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4.5' fill='%23FCD34D'/%3E%3C/svg%3E" />
   <!-- Font Be Vietnam Pro từ Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- QRCodeJS CDN -->
@@ -20,15 +23,23 @@
             sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
           },
           colors: {
-            bgBase: '#F4F7FB',
+            bgBase: '#F2F6FC',
             brand: {
               50: '#EFF5FC',
               100: '#DCE9F9',
               200: '#BBD4F2',
+              300: '#90B8E8',
+              400: '#5E92D4',
               500: '#3B71B8',
-              600: '#2E6BB5',
-              700: '#245694',
+              600: '#2E60A3',
+              700: '#234C82',
             }
+          },
+          boxShadow: {
+            soft: '0 8px 28px -12px rgba(35, 76, 130, 0.16), 0 2px 6px -1px rgba(15, 23, 42, 0.04)',
+            card: '0 2px 10px -2px rgba(35, 76, 130, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04)',
+            ball: '0 14px 28px -8px rgba(46, 96, 163, 0.45), inset 0 -6px 12px rgba(23, 52, 95, 0.28), inset 0 6px 10px rgba(255, 255, 255, 0.28)',
+            'ball-gold': '0 10px 20px -6px rgba(217, 119, 6, 0.45), inset 0 -3px 6px rgba(146, 64, 14, 0.25), inset 0 4px 6px rgba(255, 255, 255, 0.4)',
           }
         }
       }
@@ -39,24 +50,182 @@
       -webkit-tap-highlight-color: transparent;
       box-sizing: border-box;
     }
+
     html, body {
-      background-color: #F4F7FB;
+      min-height: 100dvh;
       color: #1E293B;
       font-family: 'Be Vietnam Pro', system-ui, sans-serif;
       overscroll-behavior-y: none;
+      background-color: #F2F6FC;
+      background-image:
+        radial-gradient(circle at 12% 4%, rgba(94, 146, 212, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 92% 14%, rgba(147, 197, 253, 0.18) 0%, transparent 38%),
+        radial-gradient(circle at 50% 96%, rgba(186, 230, 253, 0.16) 0%, transparent 45%),
+        radial-gradient(rgba(59, 113, 184, 0.055) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+      background-attachment: fixed;
     }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header-grad {
+      background: linear-gradient(135deg, #2E60A3 0%, #3E78C4 55%, #518ED6 100%);
+    }
+
+    .hero-grad {
+      background: linear-gradient(135deg, #2D5F9F 0%, #3F7AC6 58%, #5B9BE0 100%);
+    }
+
+    .btn-primary-grad {
+      background: linear-gradient(180deg, #437EC8 0%, #2E60A3 100%);
+      box-shadow: 0 6px 18px -6px rgba(46, 96, 163, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-primary-grad:hover {
+      background: linear-gradient(180deg, #3A73BD 0%, #275592 100%);
+    }
+    .btn-primary-grad:active {
+      box-shadow: 0 2px 8px -2px rgba(46, 96, 163, 0.45);
+    }
+
+    .btn-amber-grad {
+      background: linear-gradient(180deg, #FBBF24 0%, #E68A00 100%);
+      box-shadow: 0 8px 20px -6px rgba(217, 119, 6, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .btn-amber-grad:hover {
+      background: linear-gradient(180deg, #F59E0B 0%, #CC7700 100%);
+    }
+
+    .btn-emerald-grad {
+      background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+      box-shadow: 0 8px 20px -6px rgba(5, 150, 105, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    /* Quả bóng Bingo 3D dịu mắt */
+    .bingo-ball {
+      position: relative;
+      background: radial-gradient(circle at 32% 28%, #7FB2F0 0%, #417AC4 44%, #25528D 100%);
+      box-shadow: 0 14px 26px -10px rgba(35, 76, 130, 0.52), inset 0 -6px 12px rgba(15, 38, 70, 0.32), inset 0 4px 10px rgba(255, 255, 255, 0.35);
+    }
+    .bingo-ball::before {
+      content: "";
+      position: absolute;
+      top: 12%;
+      left: 18%;
+      width: 30%;
+      height: 19%;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0));
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
+    .bingo-ball-gold {
+      background: radial-gradient(circle at 32% 28%, #FDE68A 0%, #F59E0B 52%, #B45309 100%);
+      box-shadow: 0 6px 14px -4px rgba(180, 83, 9, 0.45), inset 0 -2px 4px rgba(120, 53, 15, 0.25), inset 0 2px 4px rgba(255, 255, 255, 0.5);
+    }
+
+    /* Ô Bingo dạng thẻ nổi dễ chạm */
     .bingo-cell {
       aspect-ratio: 1 / 1;
       touch-action: manipulation;
       user-select: none;
+      position: relative;
+      overflow: hidden;
     }
+    .cell-unmarked {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F7FAFE 100%);
+      border: 1.5px solid #D8E4F2;
+      border-bottom-width: 3.5px;
+      border-bottom-color: #C3D5EA;
+      color: #1E293B;
+      box-shadow: 0 2px 6px rgba(35, 76, 130, 0.05);
+    }
+    .cell-unmarked:hover {
+      border-color: #90B8E8;
+      background: #F4F9FF;
+    }
+    .cell-unmarked:active {
+      border-bottom-width: 1.5px;
+      transform: translateY(2px);
+    }
+    .cell-marked {
+      background: linear-gradient(145deg, #437EC8 0%, #2C5E9F 100%);
+      border: 1.5px solid #2A5B9A;
+      border-bottom-width: 3.5px;
+      border-bottom-color: #1F4577;
+      color: #FFFFFF;
+      box-shadow: 0 6px 14px -4px rgba(44, 94, 159, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .cell-marked::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      pointer-events: none;
+    }
+    .cell-hint {
+      background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 1.5px solid #F59E0B;
+      border-bottom-width: 3.5px;
+      border-bottom-color: #D97706;
+      color: #92400E;
+      box-shadow: 0 4px 10px -3px rgba(245, 158, 11, 0.28);
+    }
+    .cell-free {
+      background: linear-gradient(145deg, #3B71B8 0%, #244F87 100%);
+      border: 1.5px solid #244F87;
+      border-bottom-width: 3.5px;
+      border-bottom-color: #1B3B66;
+      color: #FFFFFF;
+      box-shadow: 0 5px 12px -4px rgba(36, 79, 135, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .cell-win {
+      background: linear-gradient(145deg, #10B981 0%, #059669 100%);
+      border: 1.5px solid #047857;
+      border-bottom-width: 3px;
+      border-bottom-color: #065F46;
+      color: #FFFFFF;
+      box-shadow: 0 6px 14px -4px rgba(5, 150, 105, 0.42);
+    }
+
+    /* Ticket divider cho mã phòng */
+    .ticket-divider {
+      position: relative;
+      border-top: 1.5px dashed #CBD9EC;
+    }
+    .ticket-divider::before,
+    .ticket-divider::after {
+      content: "";
+      position: absolute;
+      top: -10px;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background-color: #F2F6FC;
+      border: 1px solid #DCE6F4;
+    }
+    .ticket-divider::before { left: -27px; }
+    .ticket-divider::after { right: -27px; }
+
+    #qr-code-box img, #qr-code-box canvas {
+      display: block !important;
+      margin: 0 auto;
+      border-radius: 6px;
+    }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     @keyframes popIn {
-      0% { transform: scale(0.75); opacity: 0; }
+      0% { transform: scale(0.76); opacity: 0; }
       70% { transform: scale(1.06); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes ballRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      100% { transform: scale(1.38); opacity: 0; }
     }
     @keyframes slideUp {
       from { transform: translateY(14px); opacity: 0; }
@@ -69,12 +238,29 @@
     }
     @keyframes pulseBadge {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.72; transform: scale(1.04); }
+      50% { opacity: 0.8; transform: scale(1.04); }
     }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-6px) rotate(4deg); }
+    }
+
     .animate-pop { animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
-    .animate-slide { animation: slideUp 0.24s ease-out; }
+    .animate-slide { animation: slideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
     .animate-shake { animation: shakeX 0.32s ease-in-out; }
-    .animate-near { animation: pulseBadge 1.2s ease-in-out infinite; }
+    .animate-near { animation: pulseBadge 1.25s ease-in-out infinite; }
+    .animate-float { animation: floatSlow 4.5s ease-in-out infinite; }
+    .ball-ripple {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 3px solid #60A5FA;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .ball-ripple.active {
+      animation: ballRing 0.65s ease-out;
+    }
 
     #confetti-canvas {
       position: fixed;
@@ -86,44 +272,44 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-[100dvh] flex flex-col">
   <!-- Canvas hiệu ứng pháo giấy khi có người thắng -->
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- Header dịu mắt -->
-  <header class="sticky top-0 z-30 bg-[#3B71B8] text-white shadow-sm">
-    <div class="max-w-lg mx-auto px-3.5 h-14 flex items-center justify-between gap-2">
+  <!-- Header dịu mắt, tinh tế -->
+  <header class="sticky top-0 z-30 header-grad text-white shadow-md">
+    <div class="max-w-lg mx-auto px-3.5 h-[60px] flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
-          <!-- Icon Bingo lưới 3x3 -->
+        <div class="w-10 h-10 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-sm flex items-center justify-center shrink-0 shadow-inner">
           <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="4"/>
             <line x1="9" y1="3" x2="9" y2="21"/>
             <line x1="15" y1="3" x2="15" y2="21"/>
             <line x1="3" y1="9" x2="21" y2="9"/>
             <line x1="3" y1="15" x2="21" y2="15"/>
+            <circle cx="12" cy="12" r="1.4" fill="#FDE68A" stroke="none"/>
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold leading-tight truncate">Bingo Lô Tô</h1>
-          <div class="flex items-center gap-1.5 text-[11px] text-white/90 font-medium">
-            <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-300 shrink-0"></span>
+          <h1 class="text-[15px] sm:text-base font-extrabold leading-tight tracking-tight truncate">Bingo Lô Tô</h1>
+          <div class="inline-flex items-center gap-1.5 mt-0.5 px-2 py-0.5 rounded-full bg-white/15 border border-white/15 text-[10.5px] text-white/95 font-medium max-w-full">
+            <span id="conn-dot" class="w-1.5 h-1.5 rounded-full bg-amber-300 shrink-0"></span>
             <span id="conn-text" class="truncate">Đang kết nối...</span>
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-header-leave" type="button" class="hidden min-h-[38px] px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition active:scale-95">
+        <button id="btn-header-leave" type="button" class="hidden min-h-[38px] px-3 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 backdrop-blur-sm transition active:scale-95">
           Rời phòng
         </button>
-        <button id="btn-sound" type="button" aria-label="Bật tắt âm thanh" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center transition active:scale-95">
-          <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+        <button id="btn-sound" type="button" aria-label="Bật tắt âm thanh" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 backdrop-blur-sm flex items-center justify-center transition active:scale-95">
+          <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
           </svg>
-          <svg id="icon-sound-off" class="w-5 h-5 hidden opacity-75" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <svg id="icon-sound-off" class="w-5 h-5 hidden opacity-75" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <line x1="23" y1="9" x2="17" y2="15"></line>
             <line x1="17" y1="9" x2="23" y2="15"></line>
@@ -134,188 +320,282 @@
   </header>
 
   <!-- Toast thông báo -->
-  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-[68px] left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Nội dung chính -->
-  <main class="flex-1 w-full max-w-lg mx-auto px-3.5 py-4 pb-28">
+  <main class="flex-1 w-full max-w-lg mx-auto px-3.5 py-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
 
     <!-- Cảnh báo nếu mở từ môi trường preview hoặc file:// -->
-    <div id="env-warning" class="hidden mb-3.5 bg-amber-50 border border-amber-200 rounded-2xl p-3 text-xs text-amber-900 leading-relaxed flex gap-2.5 items-start">
-      <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-      </svg>
+    <div id="env-warning" class="hidden mb-3.5 bg-amber-50/95 border border-amber-200/90 rounded-2xl p-3 text-xs text-amber-900 leading-relaxed flex gap-2.5 items-start shadow-sm">
+      <div class="w-6 h-6 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        </svg>
+      </div>
       <div>
         <strong class="font-bold">Lưu ý link mời:</strong> Bạn đang mở file cục bộ hoặc khung xem trước tạm thời. Hãy tải file này lên <strong>GitHub Pages</strong> hoặc <strong>Netlify Drop</strong> rồi mở bằng đường dẫn <code class="bg-amber-100 px-1 rounded">https://...</code> công khai thì mọi người mới quét QR vào chơi chung được.
       </div>
     </div>
 
-    <!-- MÀN HÌNH 0: HƯỚNG DẪN CẤU HÌNH FIREBASE (KHI CHƯA DÁN CONFIG) -->
+    <!-- MÀN HÌNH 0: HƯỚNG DẪN CẤU HÌNH FIREBASE -->
     <section id="view-setup" class="hidden space-y-3.5 animate-slide">
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+      <div class="bg-white rounded-3xl p-5 shadow-soft border border-slate-200/80 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-brand-50 text-brand-600 border border-brand-100 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
             </svg>
           </div>
           <div>
-            <h2 class="text-base font-extrabold text-slate-800">Chưa dán cấu hình Firebase</h2>
+            <h2 class="text-base font-extrabold text-slate-800">Kiểm tra cấu hình Firebase</h2>
             <p class="text-xs text-slate-500">Hoàn tất 3 bước ngắn để chơi trực tuyến thật</p>
           </div>
         </div>
 
-        <ol class="space-y-2.5 text-xs text-slate-700 leading-relaxed list-decimal list-inside bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70">
-          <li>Vào <strong>Firebase Console</strong>, tạo project miễn phí, bật <strong>Authentication → Anonymous</strong> và tạo <strong>Firestore Database</strong> (dán Firestore Security Rules chuẩn).</li>
-          <li>Vào <strong>Project settings → General → Your apps → Web</strong>, sao chép đoạn <code class="bg-white px-1 py-0.5 rounded border border-slate-200">firebaseConfig</code> và dán đè vào biến <code class="bg-white px-1 py-0.5 rounded border border-slate-200">FIREBASE_CONFIG</code> ở đầu phần <code class="bg-white px-1 py-0.5 rounded border border-slate-200">&lt;script type="module"&gt;</code>.</li>
-          <li>Lưu file rồi kéo thả lên <strong>Netlify Drop</strong> hoặc đẩy lên <strong>GitHub Pages</strong> để lấy link <code class="bg-white px-1 py-0.5 rounded border border-slate-200">https://...</code> gửi cả bàn cùng chơi.</li>
+        <ol class="space-y-2.5 text-xs text-slate-700 leading-relaxed list-decimal list-inside bg-slate-50/90 rounded-2xl p-4 border border-slate-200/70">
+          <li>Vào <strong>Firebase Console</strong>, bật <strong>Authentication → Anonymous</strong> và tạo <strong>Firestore Database</strong> (xuất bản Rules chuẩn).</li>
+          <li>Vào <strong>Project settings → General → Your apps → Web</strong>, sao chép đoạn <code class="bg-white px-1 py-0.5 rounded border border-slate-200">firebaseConfig</code> và dán vào biến <code class="bg-white px-1 py-0.5 rounded border border-slate-200">FIREBASE_CONFIG</code>.</li>
+          <li>Lưu file thành <code class="bg-white px-1 py-0.5 rounded border border-slate-200">index.html</code> rồi đẩy lên <strong>GitHub Pages</strong> hoặc <strong>Netlify Drop</strong>.</li>
         </ol>
 
-        <div id="setup-error-detail" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3"></div>
+        <div id="setup-error-detail" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-2xl p-3 font-medium"></div>
 
-        <button id="btn-demo-preview" type="button" class="w-full min-h-[46px] rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm shadow-sm transition active:scale-[0.98]">
+        <button id="btn-demo-preview" type="button" class="w-full min-h-[48px] rounded-2xl btn-primary-grad text-white font-bold text-sm transition active:scale-[0.98]">
           Xem thử giao diện minh họa (Offline)
         </button>
       </div>
     </section>
 
     <!-- MÀN HÌNH ĐANG TẢI -->
-    <section id="view-loading" class="py-16 text-center">
-      <div class="w-10 h-10 border-4 border-brand-100 border-t-brand-500 rounded-full animate-spin mx-auto mb-3"></div>
-      <p id="loading-text" class="text-sm text-slate-500 font-medium">Đang khởi tạo kết nối...</p>
+    <section id="view-loading" class="py-20 text-center">
+      <div class="relative w-14 h-14 mx-auto mb-4">
+        <div class="w-14 h-14 rounded-full border-[4px] border-brand-100 border-t-brand-500 animate-spin"></div>
+        <div class="absolute inset-0 flex items-center justify-center">
+          <div class="w-3 h-3 rounded-full bg-brand-400/70 animate-pulse"></div>
+        </div>
+      </div>
+      <p id="loading-text" class="text-sm text-slate-600 font-semibold">Đang khởi tạo kết nối...</p>
+      <p class="text-[11px] text-slate-400 mt-1">Vui lòng đợi giây lát</p>
     </section>
 
-    <!-- MÀN HÌNH 1: TRANG CHỦ / SẢNH CHỜ -->
-    <section id="view-home" class="hidden space-y-3.5 animate-slide">
-      <!-- Card quay lại phòng cũ nếu có -->
-      <div id="rejoin-card" class="hidden bg-brand-50 border border-brand-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <p class="text-xs font-semibold text-brand-700">Bạn đang ở trong phòng trước đó</p>
-          <p class="text-sm font-extrabold text-slate-800">Phòng <span id="rejoin-code">----</span></p>
+    <!-- MÀN HÌNH 1: TRANG CHỦ / SẢNH CHÍNH -->
+    <section id="view-home" class="hidden space-y-4 animate-slide">
+      <!-- Hero Banner mềm mại -->
+      <div class="relative overflow-hidden hero-grad rounded-3xl p-5 text-white shadow-soft">
+        <!-- Họa tiết bóng Bingo mờ trang trí -->
+        <div class="pointer-events-none select-none absolute -top-3 -right-2 w-20 h-20 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-2xl font-black text-white/30 animate-float">
+          20
         </div>
-        <button id="btn-rejoin" type="button" class="shrink-0 min-h-[44px] px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-sm transition active:scale-95">
+        <div class="pointer-events-none select-none absolute -bottom-4 right-14 w-14 h-14 rounded-full bg-amber-300/20 border border-amber-200/30 flex items-center justify-center text-base font-extrabold text-white/35">
+          11
+        </div>
+        <div class="pointer-events-none absolute -left-8 -bottom-10 w-32 h-32 rounded-full bg-sky-200/15 blur-xl"></div>
+
+        <div class="relative z-10 max-w-[82%]">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[10.5px] font-bold tracking-wide uppercase mb-2.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+            Trực tuyến cả bàn
+          </span>
+          <h2 class="text-2xl font-extrabold leading-snug tracking-tight">Quét mã vào chơi ngay</h2>
+          <p class="text-xs text-white/85 mt-1 leading-relaxed">
+            Đồng bộ số tức thì trên mọi điện thoại, tự kiểm tra Kinh chuẩn xác và tích điểm qua từng ván.
+          </p>
+        </div>
+
+        <div class="relative z-10 flex flex-wrap gap-1.5 mt-4">
+          <span class="text-[10.5px] font-semibold px-2.5 py-1 rounded-xl bg-white/15 border border-white/15">3×3 • 4×4 • 5×5</span>
+          <span class="text-[10.5px] font-semibold px-2.5 py-1 rounded-xl bg-white/15 border border-white/15">Chia sẻ QR</span>
+          <span class="text-[10.5px] font-semibold px-2.5 py-1 rounded-xl bg-white/15 border border-white/15">Tự chấm Kinh</span>
+        </div>
+      </div>
+
+      <!-- Card quay lại phòng cũ nếu có -->
+      <div id="rejoin-card" class="hidden bg-white border border-brand-200 rounded-2xl p-3.5 shadow-card flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold text-brand-600">Phòng đang mở trước đó</p>
+            <p class="text-base font-extrabold text-slate-800 tabular-nums tracking-wider">Phòng <span id="rejoin-code">----</span></p>
+          </div>
+        </div>
+        <button id="btn-rejoin" type="button" class="shrink-0 min-h-[42px] px-4 rounded-xl btn-primary-grad text-white text-xs font-bold transition active:scale-95">
           Quay lại
         </button>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/70">
+      <!-- Thẻ nhập tên + Tạo / Vào phòng -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-soft border border-slate-200/75">
         <div class="mb-4">
-          <label for="input-player-name" class="block text-xs font-bold text-slate-600 mb-1.5">
-            Tên hiển thị của bạn (tối đa 20 ký tự)
+          <label for="input-player-name" class="block text-xs font-bold text-slate-600 mb-1.5 ml-0.5">
+            Tên hiển thị của bạn
           </label>
-          <input
-            id="input-player-name"
-            type="text"
-            maxlength="20"
-            placeholder="Ví dụ: Minh Tuấn, Bé Na..."
-            class="w-full min-h-[48px] px-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/35 focus:border-brand-500 transition"
-          />
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
+              <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </span>
+            <input
+              id="input-player-name"
+              type="text"
+              maxlength="20"
+              placeholder="Ví dụ: Minh Tuấn, Bé Na..."
+              class="w-full min-h-[50px] pl-10 pr-4 rounded-2xl bg-slate-50/90 border border-slate-200 text-sm font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-4 focus:ring-brand-500/15 focus:border-brand-500 transition"
+            />
+          </div>
         </div>
 
         <!-- 2 tab Tạo phòng / Vào phòng -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl mb-4">
-          <button id="home-tab-create" type="button" class="min-h-[44px] rounded-xl text-xs sm:text-sm font-bold transition bg-white text-brand-600 shadow-sm">
-            Tạo phòng (Quản trò)
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100/90 rounded-2xl mb-4 border border-slate-200/60">
+          <button id="home-tab-create" type="button" class="min-h-[44px] rounded-xl text-xs sm:text-sm font-bold transition">
+            Tạo phòng
           </button>
-          <button id="home-tab-join" type="button" class="min-h-[44px] rounded-xl text-xs sm:text-sm font-bold transition text-slate-500 hover:text-slate-700">
-            Vào phòng (Người chơi)
+          <button id="home-tab-join" type="button" class="min-h-[44px] rounded-xl text-xs sm:text-sm font-bold transition">
+            Vào phòng
           </button>
         </div>
 
         <!-- Nội dung tab Tạo phòng -->
-        <div id="home-panel-create" class="space-y-3">
-          <p class="text-xs text-slate-500 leading-relaxed">
-            Bạn sẽ làm <strong>Quản trò</strong> để cấu hình bảng, chia sẻ mã QR và quay số. Có thể bật tùy chọn cùng chơi chung với mọi người.
-          </p>
-          <button id="btn-create-room" type="button" class="w-full min-h-[50px] rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-base shadow-sm transition active:scale-[0.98]">
-            + Tạo phòng mới
+        <div id="home-panel-create" class="space-y-3.5">
+          <div class="flex items-start gap-2.5 bg-brand-50/75 border border-brand-100 rounded-2xl p-3 text-xs text-slate-600 leading-relaxed">
+            <svg class="w-4 h-4 text-brand-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <p>Bạn làm <strong>Quản trò</strong> chọn cỡ bảng, chia sẻ mã QR và bấm quay số. Có thể bật <em>Quản trò cùng chơi</em>.</p>
+          </div>
+          <button id="btn-create-room" type="button" class="w-full min-h-[52px] rounded-2xl btn-primary-grad text-white font-extrabold text-[15px] flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span>Tạo phòng mới</span>
           </button>
         </div>
 
         <!-- Nội dung tab Vào phòng -->
-        <div id="home-panel-join" class="hidden space-y-3">
+        <div id="home-panel-join" class="hidden space-y-3.5">
           <div>
-            <label for="input-room-code" class="block text-xs font-bold text-slate-600 mb-1.5">Mã phòng 4 chữ số</label>
+            <label for="input-room-code" class="block text-xs font-bold text-slate-600 mb-1.5 ml-0.5">Mã phòng 4 chữ số</label>
             <input
               id="input-room-code"
               type="text"
               inputmode="numeric"
               maxlength="4"
-              placeholder="Ví dụ: 4829"
-              class="w-full min-h-[50px] px-4 rounded-2xl bg-slate-50 border border-slate-200 text-center text-2xl font-extrabold tracking-[0.28em] text-slate-800 placeholder:text-base placeholder:tracking-normal placeholder:font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/35 focus:border-brand-500 transition"
+              placeholder="Nhập 4 số (vd: 4829)"
+              class="w-full min-h-[56px] px-4 rounded-2xl bg-slate-50/90 border border-slate-200 text-center text-3xl font-extrabold tracking-[0.28em] tabular-nums text-brand-700 placeholder:text-sm placeholder:tracking-normal placeholder:font-medium placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-4 focus:ring-brand-500/15 focus:border-brand-500 transition"
             />
           </div>
-          <button id="btn-join-room" type="button" class="w-full min-h-[50px] rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-base shadow-sm transition active:scale-[0.98]">
-            Tham gia phòng chơi
+          <button id="btn-join-room" type="button" class="w-full min-h-[52px] rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-[15px] shadow-md flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            <span>Tham gia phòng chơi</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+            </svg>
           </button>
         </div>
       </div>
 
-      <!-- Gợi ý luật nhanh -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 text-xs text-slate-600 space-y-1.5">
-        <p class="font-bold text-slate-800">Cách chơi nhanh trên bàn tiệc</p>
-        <p>• Mặc định bảng <strong>3×3 (số 1–20)</strong> quay nhanh, rất hợp chơi đông người.</p>
-        <p>• Người chơi chạm ô để đánh dấu, đủ đường thì bấm <strong>BÁO KINH!</strong>.</p>
-        <p>• Máy quản trò tự động xác minh, chống báo nhầm và cộng điểm tích lũy.</p>
+      <!-- Hướng dẫn 3 bước gọn mắt -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-white/90 rounded-2xl p-3 border border-slate-200/70 shadow-card text-center">
+          <div class="w-7 h-7 rounded-full bg-brand-50 text-brand-600 font-extrabold text-xs flex items-center justify-center mx-auto mb-1.5 border border-brand-100">1</div>
+          <p class="text-[11px] font-bold text-slate-700 leading-tight">Tạo phòng &amp; gửi QR</p>
+        </div>
+        <div class="bg-white/90 rounded-2xl p-3 border border-slate-200/70 shadow-card text-center">
+          <div class="w-7 h-7 rounded-full bg-brand-50 text-brand-600 font-extrabold text-xs flex items-center justify-center mx-auto mb-1.5 border border-brand-100">2</div>
+          <p class="text-[11px] font-bold text-slate-700 leading-tight">Chạm ô đánh dấu số</p>
+        </div>
+        <div class="bg-white/90 rounded-2xl p-3 border border-slate-200/70 shadow-card text-center">
+          <div class="w-7 h-7 rounded-full bg-amber-50 text-amber-600 font-extrabold text-xs flex items-center justify-center mx-auto mb-1.5 border border-amber-200">3</div>
+          <p class="text-[11px] font-bold text-slate-700 leading-tight">Đủ hàng bấm Báo Kinh</p>
+        </div>
       </div>
     </section>
 
     <!-- MÀN HÌNH 2: PHÒNG CHỜ (LOBBY) -->
     <section id="view-lobby" class="hidden space-y-3.5 animate-slide">
-      <!-- Mã phòng & QR -->
-      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/70 text-center">
-        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Mã phòng</p>
-        <div id="lobby-room-code" class="text-5xl font-extrabold tracking-[0.22em] text-brand-600 my-1 select-all">----</div>
+      <!-- Thẻ vé mã phòng & QR -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-soft border border-slate-200/75 text-center overflow-hidden">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-600 text-[10.5px] font-bold uppercase tracking-wider border border-brand-100">
+          Mã phòng tham gia
+        </span>
+        <div id="lobby-room-code" class="text-[52px] leading-none font-black tracking-[0.2em] tabular-nums text-brand-600 my-2.5 pl-[0.2em] select-all">----</div>
 
         <div class="flex flex-wrap justify-center gap-2 mt-3">
-          <button id="btn-copy-link" type="button" class="min-h-[44px] px-3.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition active:scale-95">
+          <button id="btn-copy-link" type="button" class="min-h-[42px] px-3.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-100 text-xs font-bold inline-flex items-center gap-1.5 transition active:scale-95">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+            </svg>
             Sao chép link
           </button>
-          <button id="btn-share-link" type="button" class="min-h-[44px] px-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition active:scale-95">
+          <button id="btn-share-link" type="button" class="min-h-[42px] px-3.5 rounded-xl btn-primary-grad text-white text-xs font-bold inline-flex items-center gap-1.5 transition active:scale-95">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
             Chia sẻ
           </button>
-          <button id="btn-toggle-qr" type="button" class="min-h-[44px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95">
+          <button id="btn-toggle-qr" type="button" class="min-h-[42px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 transition active:scale-95">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+              <path d="M14 14h3v3h-3zM20 14h1v1h-1zM14 20h1v1h-1zM18 18h3v3h-3z"/>
+            </svg>
             Ẩn/Hiện QR
           </button>
         </div>
 
-        <div id="qr-wrapper" class="mt-4 pt-4 border-t border-slate-100 flex flex-col items-center">
-          <div id="qr-code-box" class="p-3 bg-white rounded-2xl border border-slate-200 shadow-sm"></div>
-          <p class="text-[11px] text-slate-500 mt-2 break-all max-w-xs" id="invite-url-preview"></p>
+        <div id="qr-wrapper" class="mt-4 pt-4 ticket-divider flex flex-col items-center">
+          <div class="p-3 bg-white rounded-2xl border-2 border-brand-100 shadow-card">
+            <div id="qr-code-box"></div>
+          </div>
+          <p class="text-[11px] font-semibold text-slate-600 mt-2.5">Quét mã bằng camera để vào phòng ngay</p>
+          <p class="text-[10.5px] text-slate-400 mt-1 break-all max-w-xs bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100" id="invite-url-preview"></p>
         </div>
       </div>
 
-      <!-- Cấu hình phòng (chỉ Quản trò chỉnh) -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+      <!-- Cấu hình phòng -->
+      <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-200/75 space-y-3.5">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-slate-800">Cấu hình ván chơi</h3>
-          <span id="lobby-config-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Chỉ Quản trò</span>
+          <h3 class="text-sm font-extrabold text-slate-800">Cấu hình ván chơi</h3>
+          <span id="lobby-config-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500">Chỉ Quản trò</span>
         </div>
 
         <div class="grid grid-cols-3 gap-2">
-          <button type="button" data-size="3" class="btn-cfg-size min-h-[52px] rounded-xl border text-xs font-bold transition">
-            3×3<br/><span class="font-normal opacity-80">Mặc định 20</span>
+          <button type="button" data-size="3" class="btn-cfg-size min-h-[62px] rounded-2xl border-2 text-xs font-bold transition flex flex-col items-center justify-center gap-0.5">
+            <span class="text-sm font-extrabold">3×3</span>
+            <span class="text-[10px] font-medium opacity-80">1 → 20 (nhanh)</span>
           </button>
-          <button type="button" data-size="4" class="btn-cfg-size min-h-[52px] rounded-xl border text-xs font-bold transition">
-            4×4<br/><span class="font-normal opacity-80">Mặc định 30</span>
+          <button type="button" data-size="4" class="btn-cfg-size min-h-[62px] rounded-2xl border-2 text-xs font-bold transition flex flex-col items-center justify-center gap-0.5">
+            <span class="text-sm font-extrabold">4×4</span>
+            <span class="text-[10px] font-medium opacity-80">1 → 30</span>
           </button>
-          <button type="button" data-size="5" class="btn-cfg-size min-h-[52px] rounded-xl border text-xs font-bold transition">
-            5×5 FREE<br/><span class="font-normal opacity-80">Mặc định 75</span>
+          <button type="button" data-size="5" class="btn-cfg-size min-h-[62px] rounded-2xl border-2 text-xs font-bold transition flex flex-col items-center justify-center gap-0.5">
+            <span class="text-sm font-extrabold">5×5</span>
+            <span class="text-[10px] font-medium opacity-80">FREE • 1 → 75</span>
           </button>
         </div>
 
-        <!-- Tùy chỉnh phạm vi số tối đa -->
-        <div class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/70">
-          <label for="input-max-num" class="text-xs font-semibold text-slate-700">Phạm vi số (1 → max)</label>
-          <div class="flex items-center gap-1.5">
+        <!-- Tùy chỉnh phạm vi số tối đa kèm nút - / + -->
+        <div class="flex items-center justify-between gap-2 bg-slate-50/90 rounded-2xl px-3.5 py-2.5 border border-slate-200/70">
+          <div>
+            <label for="input-max-num" class="block text-xs font-bold text-slate-700">Phạm vi số</label>
+            <span class="text-[10.5px] text-slate-400">Quay từ 1 tới số này</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="btn-max-minus" type="button" aria-label="Giảm" class="w-8 h-9 rounded-lg bg-white border border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-100 active:scale-95 transition">−</button>
             <input
               id="input-max-num"
               type="number"
               inputmode="numeric"
               min="9"
               max="99"
-              class="w-16 h-9 px-2 rounded-lg bg-white border border-slate-300 text-center text-sm font-bold text-slate-800 focus:outline-none focus:border-brand-500"
+              class="w-12 h-9 px-1 rounded-lg bg-white border border-slate-200 text-center text-sm font-extrabold tabular-nums text-slate-800 focus:outline-none focus:border-brand-500"
             />
-            <button id="btn-apply-max-num" type="button" class="h-9 px-3 rounded-lg bg-brand-500 text-white text-xs font-bold transition active:scale-95">
+            <button id="btn-max-plus" type="button" aria-label="Tăng" class="w-8 h-9 rounded-lg bg-white border border-slate-200 text-slate-600 font-bold text-sm hover:bg-slate-100 active:scale-95 transition">+</button>
+            <button id="btn-apply-max-num" type="button" class="h-9 px-3 ml-1 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition active:scale-95">
               Lưu
             </button>
           </div>
@@ -323,185 +603,221 @@
 
         <!-- Luật thắng -->
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-rule="line" class="btn-cfg-rule min-h-[44px] rounded-xl border text-xs font-bold transition">
+          <button type="button" data-rule="line" class="btn-cfg-rule min-h-[44px] rounded-2xl border-2 text-xs font-bold transition">
             1 đường thẳng
           </button>
-          <button type="button" data-rule="full" class="btn-cfg-rule min-h-[44px] rounded-xl border text-xs font-bold transition">
+          <button type="button" data-rule="full" class="btn-cfg-rule min-h-[44px] rounded-2xl border-2 text-xs font-bold transition">
             Đầy bảng
           </button>
         </div>
 
-        <!-- Quản trò cùng chơi -->
-        <label class="flex items-center justify-between gap-2 bg-slate-50 rounded-xl px-3 py-2.5 border border-slate-200/70 cursor-pointer">
-          <span class="text-xs font-semibold text-slate-700">Quản trò cùng tham gia chơi</span>
-          <input id="toggle-host-plays" type="checkbox" class="w-5 h-5 rounded accent-brand-500" />
+        <!-- Quản trò cùng chơi (pill toggle) -->
+        <label class="flex items-center justify-between gap-3 bg-slate-50/90 rounded-2xl px-3.5 py-2.5 border border-slate-200/70 cursor-pointer select-none">
+          <span class="text-xs font-bold text-slate-700">Quản trò cùng tham gia chơi</span>
+          <span class="relative inline-flex items-center shrink-0">
+            <input id="toggle-host-plays" type="checkbox" class="sr-only peer" />
+            <span class="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:bg-brand-500 peer-disabled:opacity-60 transition-colors"></span>
+            <span class="absolute left-0.5 w-5 h-5 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-5"></span>
+          </span>
         </label>
       </div>
 
       <!-- Bảng cá nhân ở phòng chờ -->
-      <div id="lobby-myboard-card" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
+      <div id="lobby-myboard-card" class="bg-white rounded-3xl p-4 shadow-soft border border-slate-200/75">
         <div class="flex items-center justify-between gap-2 mb-3">
           <div>
-            <h3 class="text-sm font-bold text-slate-800">Bảng Bingo của bạn</h3>
+            <h3 class="text-sm font-extrabold text-slate-800">Bảng Bingo của bạn</h3>
             <p id="lobby-board-hint" class="text-[11px] text-slate-500">Có thể đổi ngẫu nhiên hoặc tự chọn số</p>
           </div>
-          <div class="flex gap-1.5">
-            <button id="btn-lobby-custom" type="button" class="min-h-[40px] px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95">
+          <div class="flex gap-1.5 shrink-0">
+            <button id="btn-lobby-custom" type="button" class="min-h-[38px] px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95">
               Tự chọn
             </button>
-            <button id="btn-lobby-randomize" type="button" class="min-h-[40px] px-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition active:scale-95">
-              Đổi bảng
+            <button id="btn-lobby-randomize" type="button" class="min-h-[38px] px-3 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-100 text-xs font-bold inline-flex items-center gap-1 transition active:scale-95">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              Đổi
             </button>
           </div>
         </div>
-        <div id="lobby-board-grid" class="grid gap-1.5"></div>
+        <div id="lobby-board-grid" class="grid gap-2"></div>
       </div>
 
       <!-- Danh sách người chơi -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
+      <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-200/75">
         <div class="flex items-center justify-between mb-2.5">
-          <h3 class="text-sm font-bold text-slate-800">Người chơi trong phòng</h3>
-          <span id="lobby-player-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700">0</span>
+          <h3 class="text-sm font-extrabold text-slate-800">Người chơi trong phòng</h3>
+          <span id="lobby-player-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100 tabular-nums">0</span>
         </div>
         <div id="lobby-players-list" class="space-y-2"></div>
       </div>
 
       <!-- Nút bắt đầu -->
-      <div id="lobby-host-actions" class="hidden">
-        <button id="btn-start-game" type="button" class="w-full min-h-[52px] rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-base shadow-md transition active:scale-[0.98]">
-          Bắt đầu chơi
+      <div id="lobby-host-actions" class="hidden pt-1">
+        <button id="btn-start-game" type="button" class="w-full min-h-[54px] rounded-2xl btn-primary-grad text-white font-extrabold text-base flex items-center justify-center gap-2 transition active:scale-[0.98]">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <span>Bắt đầu chơi</span>
         </button>
       </div>
-      <div id="lobby-wait-msg" class="hidden text-center py-3 px-4 rounded-2xl bg-brand-50 text-brand-700 text-xs font-semibold border border-brand-100">
-        Đang chờ Quản trò bắt đầu ván chơi...
+      <div id="lobby-wait-msg" class="hidden text-center py-3.5 px-4 rounded-2xl bg-brand-50/90 text-brand-700 text-xs font-semibold border border-brand-100 flex items-center justify-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+        <span>Đang chờ Quản trò bắt đầu ván chơi...</span>
       </div>
     </section>
 
     <!-- MÀN HÌNH 3: ĐANG CHƠI -->
     <section id="view-game" class="hidden space-y-3.5 animate-slide">
       <!-- Tabs điều hướng trong phòng -->
-      <div id="game-subtabs" class="bg-white p-1 rounded-2xl border border-slate-200/80 shadow-sm grid gap-1 grid-cols-3">
-        <button type="button" data-gtab="play" class="game-tab-btn min-h-[42px] rounded-xl text-xs font-bold transition">
-          Chơi / Quay số
+      <div id="game-subtabs" class="bg-white/95 backdrop-blur-sm p-1 rounded-2xl border border-slate-200/80 shadow-card grid gap-1 grid-cols-3">
+        <button type="button" data-gtab="play" class="game-tab-btn min-h-[42px] rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 transition">
+          <span>Quay số</span>
         </button>
-        <button type="button" data-gtab="board" class="game-tab-btn hidden min-h-[42px] rounded-xl text-xs font-bold transition">
-          Bảng của tôi
+        <button type="button" data-gtab="board" class="game-tab-btn hidden min-h-[42px] rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 transition">
+          <span>Bảng tôi</span>
         </button>
-        <button type="button" data-gtab="scores" class="game-tab-btn min-h-[42px] rounded-xl text-xs font-bold transition">
-          Bảng điểm
+        <button type="button" data-gtab="scores" class="game-tab-btn min-h-[42px] rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 transition">
+          <span>Điểm</span>
         </button>
-        <button type="button" data-gtab="players" class="game-tab-btn min-h-[42px] rounded-xl text-xs font-bold transition">
-          Người chơi
+        <button type="button" data-gtab="players" class="game-tab-btn min-h-[42px] rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1 transition">
+          <span>Mọi người</span>
         </button>
       </div>
 
       <!-- PANEL A: SỐ VỪA QUAY & ĐIỀU KHIỂN QUẢN TRÒ -->
       <div id="game-panel-play" class="space-y-3.5">
-        <!-- Thẻ số hiện tại -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
-          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
-            <span id="game-round-label">Ván 1</span>
-            <span id="game-called-count">Đã quay: 0/20</span>
+        <!-- Thẻ số hiện tại (3D glossy ball) -->
+        <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-200/75 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="game-round-label" class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100">Ván 1</span>
+            <span id="game-called-count" class="text-xs font-bold text-slate-500 tabular-nums">Đã quay: 0/20</span>
           </div>
 
-          <div class="flex items-center gap-3.5">
-            <div id="current-ball" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-brand-500 to-brand-600 text-white font-extrabold text-3xl sm:text-4xl flex items-center justify-center shadow-md border-4 border-brand-100 shrink-0">
-              --
+          <!-- Thanh tiến trình số đã gọi -->
+          <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="called-progress-bar" class="h-full bg-gradient-to-r from-brand-400 to-brand-600 rounded-full transition-all duration-300 w-0"></div>
+          </div>
+
+          <div class="flex items-center gap-4 pt-0.5">
+            <div class="relative shrink-0">
+              <div id="ball-ripple" class="ball-ripple"></div>
+              <div id="current-ball" class="bingo-ball w-[88px] h-[88px] sm:w-24 sm:h-24 rounded-full text-white font-black text-[38px] sm:text-[42px] tabular-nums flex items-center justify-center select-none">
+                --
+              </div>
             </div>
+
             <div class="flex-1 min-w-0">
-              <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-1.5">5 số gần nhất</p>
-              <div id="recent-numbers-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-h-[36px]">
+              <p class="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">5 số gần nhất</p>
+              <div id="recent-numbers-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-h-[38px] py-0.5">
                 <span class="text-xs text-slate-400">Chưa quay số...</span>
               </div>
-              <button id="btn-toggle-all-numbers" type="button" class="mt-2 text-xs font-bold text-brand-600 hover:text-brand-700 inline-flex items-center gap-1">
+              <button id="btn-toggle-all-numbers" type="button" class="mt-2 text-xs font-bold text-brand-600 hover:text-brand-700 inline-flex items-center gap-1 transition">
                 <span id="all-numbers-toggle-label">Xem bảng tổng số đã quay</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <svg id="all-numbers-chevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                 </svg>
               </button>
             </div>
           </div>
 
-          <!-- Bảng tổng các số đã quay (thu gọn / mở rộng) -->
-          <div id="all-numbers-wrapper" class="hidden mt-3.5 pt-3.5 border-t border-slate-100">
-            <div id="all-numbers-grid" class="grid gap-1"></div>
+          <!-- Bảng tổng các số đã quay -->
+          <div id="all-numbers-wrapper" class="hidden pt-3 border-t border-slate-100 space-y-2">
+            <div class="flex items-center gap-3 text-[10.5px] font-semibold text-slate-500">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-100 border border-slate-200"></span>Chưa quay</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-brand-500"></span>Đã quay</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-500"></span>Mới nhất</span>
+            </div>
+            <div id="all-numbers-grid" class="grid gap-1.5"></div>
           </div>
         </div>
 
         <!-- Khối điều khiển dành riêng cho Quản trò -->
-        <div id="host-controls-card" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+        <div id="host-controls-card" class="hidden bg-white rounded-3xl p-4 shadow-soft border border-slate-200/75 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wide">Điều khiển Quản trò</h3>
-            <span id="auto-countdown-label" class="text-xs font-bold text-brand-600"></span>
+            <h3 class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">Điều khiển Quản trò</h3>
+            <span id="auto-countdown-label" class="text-xs font-extrabold tabular-nums text-brand-600"></span>
           </div>
 
-          <button id="btn-draw-next" type="button" class="w-full min-h-[52px] rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-extrabold text-base shadow-sm transition active:scale-[0.98] disabled:opacity-50">
-            Quay số
+          <button id="btn-draw-next" type="button" class="w-full min-h-[54px] rounded-2xl btn-primary-grad text-white font-extrabold text-base flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-50 disabled:shadow-none">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8v4l2.5 2.5"/>
+            </svg>
+            <span>Quay số</span>
           </button>
 
           <!-- Chọn tự quay -->
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" data-auto="0" class="btn-auto-mode min-h-[42px] rounded-xl border text-xs font-bold transition">Tắt tự quay</button>
-            <button type="button" data-auto="5" class="btn-auto-mode min-h-[42px] rounded-xl border text-xs font-bold transition">Tự quay 5s</button>
-            <button type="button" data-auto="8" class="btn-auto-mode min-h-[42px] rounded-xl border text-xs font-bold transition">Tự quay 8s</button>
-          </div>
-          <!-- Thanh tiến trình đếm ngược tự quay -->
-          <div id="auto-progress-wrap" class="hidden h-1.5 bg-slate-100 rounded-full overflow-hidden">
-            <div id="auto-progress-bar" class="h-full bg-brand-500 transition-all duration-100 w-full"></div>
+            <button type="button" data-auto="0" class="btn-auto-mode min-h-[40px] rounded-xl border text-xs font-bold transition">Tắt tự quay</button>
+            <button type="button" data-auto="5" class="btn-auto-mode min-h-[40px] rounded-xl border text-xs font-bold transition">Tự quay 5s</button>
+            <button type="button" data-auto="8" class="btn-auto-mode min-h-[40px] rounded-xl border text-xs font-bold transition">Tự quay 8s</button>
           </div>
 
-          <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-100">
-            <button id="btn-host-new-round" type="button" class="min-h-[42px] rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition active:scale-95">
+          <div id="auto-progress-wrap" class="hidden h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="auto-progress-bar" class="h-full bg-gradient-to-r from-brand-400 to-amber-500 transition-all duration-100 w-full rounded-full"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100">
+            <button id="btn-host-new-round" type="button" class="min-h-[40px] rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition active:scale-95">
               Ván mới
             </button>
-            <button id="btn-host-back-lobby" type="button" class="min-h-[42px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95">
-              Về phòng chờ
+            <button id="btn-host-back-lobby" type="button" class="min-h-[40px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95">
+              Phòng chờ
             </button>
-            <button id="btn-host-end-room" type="button" class="min-h-[42px] rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition active:scale-95">
+            <button id="btn-host-end-room" type="button" class="min-h-[40px] rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition active:scale-95">
               Kết thúc
             </button>
           </div>
         </div>
 
-        <!-- Bảng chơi trực tiếp của người chơi (hoặc hiển thị ngay dưới nếu không phải host) -->
+        <!-- Bảng chơi trực tiếp của người chơi (inline khi không phải host) -->
         <div id="player-board-inline-slot"></div>
       </div>
 
-      <!-- PANEL B: BẢNG BINGO CỦA TÔI (dành cho tab riêng khi Quản trò cùng chơi) -->
+      <!-- PANEL B: BẢNG BINGO CỦA TÔI (tab riêng khi Quản trò cùng chơi) -->
       <div id="game-panel-board" class="hidden space-y-3.5">
-        <div id="player-board-card" class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/70">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <span id="player-rule-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700">
-              Luật: 1 đường thẳng
-            </span>
-            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer select-none">
-              <input id="toggle-hint-called" type="checkbox" class="w-4 h-4 rounded accent-brand-500" />
-              Gợi ý số đã gọi
+        <div id="player-board-card" class="bg-white rounded-3xl p-4 shadow-soft border border-slate-200/75">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <div class="flex items-center gap-1.5">
+              <span id="player-rule-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-100">
+                1 đường thẳng
+              </span>
+              <span id="player-hit-count" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 tabular-nums">
+                0/9
+              </span>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer select-none">
+              <span>Gợi ý số</span>
+              <span class="relative inline-flex items-center shrink-0">
+                <input id="toggle-hint-called" type="checkbox" class="sr-only peer" />
+                <span class="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:bg-amber-500 transition-colors"></span>
+                <span class="absolute left-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-4"></span>
+              </span>
             </label>
           </div>
-          <div id="player-board-grid" class="grid gap-1.5"></div>
+          <div id="player-board-grid" class="grid gap-2"></div>
         </div>
       </div>
 
       <!-- PANEL C: BẢNG ĐIỂM -->
       <div id="game-panel-scores" class="hidden space-y-3.5">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-bold text-slate-800">Bảng xếp hạng tích lũy</h3>
-            <button id="btn-reset-scores" type="button" class="hidden min-h-[38px] px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition active:scale-95">
+        <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-200/75 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-800">Bảng xếp hạng tích lũy</h3>
+            <button id="btn-reset-scores" type="button" class="hidden min-h-[36px] px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition active:scale-95">
               Đặt lại điểm
             </button>
           </div>
+          <div id="scores-podium" class="hidden"></div>
           <div id="scores-list" class="space-y-2"></div>
         </div>
       </div>
 
       <!-- PANEL D: THEO DÕI NGƯỜI CHƠI -->
       <div id="game-panel-players" class="hidden space-y-3.5">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/70">
+        <div class="bg-white rounded-3xl p-4 shadow-soft border border-slate-200/75">
           <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-bold text-slate-800">Trạng thái trực tiếp</h3>
-            <span id="live-player-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700">0</span>
+            <h3 class="text-sm font-extrabold text-slate-800">Trạng thái trực tiếp</h3>
+            <span id="live-player-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100 tabular-nums">0</span>
           </div>
           <div id="live-players-list" class="space-y-2"></div>
         </div>
@@ -510,10 +826,10 @@
 
     <!-- MÀN HÌNH 4: KẾT THÚC PHÒNG -->
     <section id="view-ended" class="hidden space-y-3.5 animate-slide">
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/70 text-center space-y-4">
-        <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
-          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+      <div class="bg-white rounded-3xl p-5 shadow-soft border border-slate-200/75 text-center space-y-4">
+        <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-amber-100 to-brand-50 text-amber-500 border border-amber-200/70 flex items-center justify-center mx-auto shadow-sm">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8M12 17v4M7 4h10l1 5a6 6 0 11-12 0l1-5z"/>
           </svg>
         </div>
         <div>
@@ -521,7 +837,7 @@
           <p class="text-xs text-slate-500 mt-1">Bảng xếp hạng chung cuộc</p>
         </div>
         <div id="ended-leaderboard" class="space-y-2 text-left"></div>
-        <button id="btn-ended-home" type="button" class="w-full min-h-[48px] rounded-2xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm shadow-sm transition active:scale-[0.98]">
+        <button id="btn-ended-home" type="button" class="w-full min-h-[50px] rounded-2xl btn-primary-grad text-white font-bold text-sm transition active:scale-[0.98]">
           Về trang chủ
         </button>
       </div>
@@ -529,34 +845,37 @@
   </main>
 
   <!-- Thanh dưới cố định chứa nút BÁO KINH! -->
-  <div id="bottom-claim-bar" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg">
-    <div class="max-w-lg mx-auto px-3.5 py-2.5 flex items-center gap-2.5">
-      <div id="claim-bar-hint" class="hidden text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-2 shrink-0 animate-near">
+  <div id="bottom-claim-bar" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-md border-t border-slate-200/80 shadow-[0_-8px_24px_-8px_rgba(15,23,42,0.12)]">
+    <div class="max-w-lg mx-auto px-3.5 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center gap-2.5">
+      <div id="claim-bar-hint" class="hidden text-xs font-extrabold text-amber-800 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2.5 shrink-0 animate-near">
         Sắp Kinh!
       </div>
-      <button id="btn-claim-kinh" type="button" class="flex-1 min-h-[50px] rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-base shadow-md transition active:scale-[0.98] disabled:opacity-50">
-        BÁO KINH!
+      <button id="btn-claim-kinh" type="button" class="flex-1 min-h-[52px] rounded-2xl btn-amber-grad text-white font-black text-base tracking-wide flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-50 disabled:shadow-none">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+        </svg>
+        <span>BÁO KINH!</span>
       </button>
     </div>
   </div>
 
   <!-- MODAL CHÚC MỪNG NGƯỜI THẮNG -->
-  <div id="modal-winner" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-2xl animate-pop text-center">
-      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-2.5">
+  <div id="modal-winner" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[3px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 w-full max-w-sm shadow-2xl animate-pop text-center border border-slate-100">
+      <div class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-100 to-teal-50 text-emerald-600 border-2 border-emerald-200 flex items-center justify-center mx-auto mb-2.5 shadow-sm">
         <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8M12 17v4M7 4h10l1 5a6 6 0 11-12 0l1-5z"/>
         </svg>
       </div>
-      <p class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Kinh hợp lệ!</p>
-      <h3 id="winner-modal-name" class="text-xl font-extrabold text-slate-800 mt-0.5">---</h3>
-      <p id="winner-modal-desc" class="text-xs text-slate-500 mt-1">Đã chiến thắng ván này (+1 điểm)</p>
+      <span class="inline-block text-[10.5px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-0.5 uppercase tracking-wider">Kinh hợp lệ!</span>
+      <h3 id="winner-modal-name" class="text-2xl font-black text-slate-800 mt-1.5">---</h3>
+      <p id="winner-modal-desc" class="text-xs font-medium text-slate-500 mt-0.5">Đã chiến thắng ván này (+1 điểm)</p>
 
       <!-- Bảng thắng tô xanh lá đường thắng -->
       <div id="winner-modal-board" class="grid gap-1.5 my-4"></div>
 
       <div id="winner-host-actions" class="hidden space-y-2">
-        <button id="btn-winner-new-round" type="button" class="w-full min-h-[48px] rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm transition active:scale-[0.98]">
+        <button id="btn-winner-new-round" type="button" class="w-full min-h-[48px] rounded-2xl btn-primary-grad text-white font-bold text-sm transition active:scale-[0.98]">
           Ván mới (giữ điểm)
         </button>
         <div class="grid grid-cols-2 gap-2">
@@ -568,77 +887,76 @@
           </button>
         </div>
       </div>
-      <button id="btn-winner-player-close" type="button" class="hidden w-full min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+      <button id="btn-winner-player-close" type="button" class="hidden w-full min-h-[46px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
         Đóng
       </button>
     </div>
   </div>
 
   <!-- MODAL BÁO KINH HỐ (SAI) -->
-  <div id="modal-false-claim" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl p-5 w-full max-w-xs shadow-2xl animate-shake text-center">
-      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-2.5">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+  <div id="modal-false-claim" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 w-full max-w-xs shadow-2xl animate-shake text-center border border-rose-100">
+      <div class="w-[54px] h-[54px] rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
         </svg>
       </div>
-      <h3 class="text-base font-extrabold text-rose-600">Báo Kinh hố!</h3>
+      <h3 class="text-lg font-extrabold text-rose-600">Báo Kinh hố!</h3>
       <p id="false-claim-text" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
-      <button id="btn-close-false-claim" type="button" class="mt-4 w-full min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition">
+      <button id="btn-close-false-claim" type="button" class="mt-4 w-full min-h-[46px] rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition active:scale-[0.98]">
         Tiếp tục chơi
       </button>
     </div>
   </div>
 
   <!-- MODAL TỰ CHỌN SỐ CHO Ô -->
-  <div id="modal-edit-cell" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl p-5 w-full max-w-xs shadow-2xl animate-pop">
-      <h3 class="text-base font-bold text-slate-800">Tự chọn số cho ô</h3>
-      <p id="edit-cell-range" class="text-xs text-slate-500 mt-0.5 mb-3">Nhập số từ 1 đến 20 (không trùng)</p>
+  <div id="modal-edit-cell" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 w-full max-w-xs shadow-2xl animate-pop">
+      <h3 class="text-base font-extrabold text-slate-800">Tự chọn số cho ô</h3>
+      <p id="edit-cell-range" class="text-xs text-slate-500 mt-0.5 mb-3.5">Nhập số từ 1 đến 20 (không trùng)</p>
       <input
         id="input-cell-number"
         type="number"
         inputmode="numeric"
-        class="w-full min-h-[48px] px-4 rounded-xl bg-slate-50 border border-slate-200 text-center text-2xl font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+        class="w-full min-h-[54px] px-4 rounded-2xl bg-slate-50 border border-slate-200 text-center text-3xl font-black tabular-nums text-brand-700 focus:outline-none focus:bg-white focus:ring-4 focus:ring-brand-500/15 focus:border-brand-500"
       />
       <p id="edit-cell-error" class="hidden mt-2 text-xs font-semibold text-rose-600"></p>
       <div class="grid grid-cols-2 gap-2 mt-4">
-        <button id="btn-edit-cancel" type="button" class="min-h-[44px] rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Hủy</button>
-        <button id="btn-edit-save" type="button" class="min-h-[44px] rounded-xl bg-brand-500 text-white font-bold text-xs">Lưu số</button>
+        <button id="btn-edit-cancel" type="button" class="min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">Hủy</button>
+        <button id="btn-edit-save" type="button" class="min-h-[44px] rounded-xl btn-primary-grad text-white font-bold text-xs transition">Lưu số</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL XÁC NHẬN TÙY CHỈNH (thay thế window.confirm) -->
-  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl p-5 w-full max-w-xs shadow-2xl animate-pop">
+  <!-- MODAL XÁC NHẬN TÙY CHỈNH -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 w-full max-w-xs shadow-2xl animate-pop">
       <h3 id="confirm-title" class="text-base font-extrabold text-slate-800">Xác nhận</h3>
       <p id="confirm-message" class="text-xs text-slate-600 mt-1.5 leading-relaxed"></p>
-      <label id="confirm-checkbox-wrap" class="hidden mt-3 flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
-        <input id="confirm-checkbox" type="checkbox" class="w-4 h-4 rounded accent-brand-500" />
+      <label id="confirm-checkbox-wrap" class="hidden mt-3.5 flex items-center gap-2.5 text-xs font-semibold text-slate-700 bg-slate-50 p-3 rounded-2xl border border-slate-200 cursor-pointer">
+        <input id="confirm-checkbox" type="checkbox" class="w-4 h-4 rounded accent-brand-500 shrink-0" />
         <span id="confirm-checkbox-label"></span>
       </label>
       <div class="grid grid-cols-2 gap-2 mt-4">
-        <button id="btn-confirm-cancel" type="button" class="min-h-[44px] rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Hủy</button>
-        <button id="btn-confirm-ok" type="button" class="min-h-[44px] rounded-xl bg-brand-500 text-white font-bold text-xs">Đồng ý</button>
+        <button id="btn-confirm-cancel" type="button" class="min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">Hủy</button>
+        <button id="btn-confirm-ok" type="button" class="min-h-[44px] rounded-xl bg-brand-500 text-white font-bold text-xs transition">Đồng ý</button>
       </div>
     </div>
   </div>
 
   <script type="module">
     // ================================================================
-    // BƯỚC 1: DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY
-    // (Lấy tại Firebase Console > Project settings > General > Your apps)
+    // BƯỚC 1: CẤU HÌNH FIREBASE (GIỮ NGUYÊN THÔNG SỐ DỰ ÁN CỦA BẠN)
     // ================================================================
     const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyD68mM_Ydhn9Xg5_h2Hkgrf575ZU3Orc9s",
-  authDomain: "binggo-c4d34.firebaseapp.com",
-  projectId: "binggo-c4d34",
-  storageBucket: "binggo-c4d34.firebasestorage.app",
-  messagingSenderId: "296797335673",
-  appId: "1:296797335673:web:0532037c127503e07ca4a8",
-  measurementId: "G-R51621PXQS"
-};
+      apiKey: "AIzaSyD68mM_Ydhn9Xg5_h2Hkgrf575ZU3Orc9s",
+      authDomain: "binggo-c4d34.firebaseapp.com",
+      projectId: "binggo-c4d34",
+      storageBucket: "binggo-c4d34.firebasestorage.app",
+      messagingSenderId: "296797335673",
+      appId: "1:296797335673:web:0532037c127503e07ca4a8",
+      measurementId: "G-R51621PXQS"
+    };
 
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
@@ -667,6 +985,22 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    const AVATAR_TONES = [
+      'bg-blue-100 text-blue-700 border-blue-200',
+      'bg-sky-100 text-sky-700 border-sky-200',
+      'bg-indigo-100 text-indigo-700 border-indigo-200',
+      'bg-teal-100 text-teal-700 border-teal-200',
+      'bg-emerald-100 text-emerald-700 border-emerald-200',
+      'bg-amber-100 text-amber-700 border-amber-200',
+      'bg-rose-100 text-rose-700 border-rose-200',
+    ];
+    function avatarToneFor(name) {
+      const s = String(name || 'A');
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 997;
+      return AVATAR_TONES[h % AVATAR_TONES.length];
     }
 
     function isConfigValid() {
@@ -859,14 +1193,14 @@
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      const colors = ['#3B71B8', '#F59E0B', '#10B981', '#EC4899', '#60A5FA'];
-      const parts = Array.from({ length: 95 }, () => ({
+      const colors = ['#3B71B8', '#60A5FA', '#F59E0B', '#10B981', '#F472B6', '#FCD34D'];
+      const parts = Array.from({ length: 105 }, () => ({
         x: Math.random() * canvas.width,
-        y: -15 - Math.random() * 120,
+        y: -15 - Math.random() * 140,
         r: 4 + Math.random() * 5,
         c: colors[Math.floor(Math.random() * colors.length)],
-        vx: (Math.random() - 0.5) * 4,
-        vy: 3 + Math.random() * 4,
+        vx: (Math.random() - 0.5) * 4.2,
+        vy: 3 + Math.random() * 4.2,
         rot: Math.random() * 360,
         vr: (Math.random() - 0.5) * 8,
       }));
@@ -882,10 +1216,20 @@
           ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.65);
           ctx.restore();
         });
-        if (++frame < 160) requestAnimationFrame(tick);
+        if (++frame < 165) requestAnimationFrame(tick);
         else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
       tick();
+    }
+
+    function triggerBallPopEffect() {
+      const ball = document.getElementById('current-ball');
+      const ripple = document.getElementById('ball-ripple');
+      ball.classList.remove('animate-pop');
+      ripple.classList.remove('active');
+      void ball.offsetWidth;
+      ball.classList.add('animate-pop');
+      ripple.classList.add('active');
     }
 
     // ==================== UI HELPERS ====================
@@ -893,11 +1237,11 @@
       const dot = document.getElementById('conn-dot');
       const label = document.getElementById('conn-text');
       const colors = {
-        ok: 'bg-emerald-300',
-        pending: 'bg-amber-300',
+        ok: 'bg-emerald-300 shadow-[0_0_6px_rgba(110,231,183,0.9)]',
+        pending: 'bg-amber-300 animate-pulse',
         error: 'bg-rose-400',
       };
-      dot.className = `w-2 h-2 rounded-full shrink-0 ${colors[status] || colors.pending}`;
+      dot.className = `w-1.5 h-1.5 rounded-full shrink-0 ${colors[status] || colors.pending}`;
       label.textContent = text;
     }
 
@@ -905,12 +1249,12 @@
       const box = document.getElementById('toast-container');
       const el = document.createElement('div');
       const styles = {
-        info: 'bg-slate-800 text-white',
-        success: 'bg-emerald-600 text-white',
-        warn: 'bg-amber-500 text-white',
-        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-800/95 text-white border border-slate-700',
+        success: 'bg-emerald-600/95 text-white border border-emerald-500',
+        warn: 'bg-amber-500/95 text-white border border-amber-400',
+        error: 'bg-rose-600/95 text-white border border-rose-500',
       };
-      el.className = `px-4 py-2.5 rounded-2xl text-xs font-bold text-center shadow-lg animate-pop ${styles[type] || styles.info}`;
+      el.className = `px-4 py-2.5 rounded-2xl text-xs font-bold text-center shadow-xl backdrop-blur-sm animate-pop ${styles[type] || styles.info}`;
       el.textContent = msg;
       box.appendChild(el);
       setTimeout(() => el.remove(), 2700);
@@ -940,13 +1284,13 @@
       document.body.removeChild(ta);
     }
 
-    function showConfirm({ title, message, okText = 'Đồng ý', okClass = 'bg-brand-500', checkboxLabel = '', onOk }) {
+    function showConfirm({ title, message, okText = 'Đồng ý', okClass = 'bg-brand-500 hover:bg-brand-600', checkboxLabel = '', onOk }) {
       const modal = document.getElementById('modal-confirm');
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-message').textContent = message;
       const okBtn = document.getElementById('btn-confirm-ok');
       okBtn.textContent = okText;
-      okBtn.className = `min-h-[44px] rounded-xl text-white font-bold text-xs ${okClass}`;
+      okBtn.className = `min-h-[44px] rounded-xl text-white font-bold text-xs transition ${okClass}`;
       const cbWrap = document.getElementById('confirm-checkbox-wrap');
       const cb = document.getElementById('confirm-checkbox');
       if (checkboxLabel) {
@@ -966,7 +1310,7 @@
 
     function friendlyFirebaseError(err) {
       const code = err?.code || '';
-      if (code === 'auth/operation-not-allowed') {
+      if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
         return 'Bạn chưa bật Đăng nhập ẩn danh (Authentication > Anonymous) trên Firebase Console.';
       }
       if (code === 'permission-denied') {
@@ -1059,8 +1403,8 @@
         falseClaim: null,
       };
       state.players = [
-        { uid: 'demo_host', name: 'Bạn (Xem thử)', isHost: true, isPlaying: true, board: generateBoard(3, 20), marks: [], nearWin: false, score: 1, claimStatus: 'none', joinedAt: 1 },
-        { uid: 'demo_p2', name: 'Minh Anh', isHost: false, isPlaying: true, board: generateBoard(3, 20), marks: [], nearWin: false, score: 0, claimStatus: 'none', joinedAt: 2 },
+        { uid: 'demo_host', name: 'Bạn (Xem thử)', isHost: true, isPlaying: true, board: generateBoard(3, 20), marks: [], nearWin: false, score: 2, claimStatus: 'none', joinedAt: 1 },
+        { uid: 'demo_p2', name: 'Minh Anh', isHost: false, isPlaying: true, board: generateBoard(3, 20), marks: [], nearWin: false, score: 1, claimStatus: 'none', joinedAt: 2 },
         { uid: 'demo_p3', name: 'Hoàng Nam', isHost: false, isPlaying: true, board: generateBoard(3, 20), marks: [], nearWin: false, score: 0, claimStatus: 'none', joinedAt: 3 },
       ];
       setConnStatus('pending', 'Chế độ xem thử');
@@ -1073,7 +1417,6 @@
       checkHostEnvironmentWarning();
       document.getElementById('input-player-name').value = state.playerName;
 
-      // Xử lý ?room=XXXX trên URL
       const params = new URLSearchParams(window.location.search);
       const urlRoom = (params.get('room') || '').trim();
       if (/^\d{4}$/.test(urlRoom)) {
@@ -1303,17 +1646,12 @@
         const prev = state.room;
         state.room = snap.data();
 
-        // Phát âm thanh khi có số mới quay
         if (prev && state.room.status === 'playing' && (state.room.calledNumbers?.length || 0) > (prev.calledNumbers?.length || 0)) {
           SoundFX.ding();
-          const ball = document.getElementById('current-ball');
-          ball.classList.remove('animate-pop');
-          void ball.offsetWidth;
-          ball.classList.add('animate-pop');
+          triggerBallPopEffect();
           syncMyNearWin();
         }
 
-        // Khi có người thắng mới
         if (state.room.winner) {
           const wKey = `${state.room.round}_${state.room.winner.uid}_${state.room.winner.at}`;
           if (wKey !== state.seenWinnerKey) {
@@ -1328,7 +1666,6 @@
           document.getElementById('modal-winner').classList.add('hidden');
         }
 
-        // Khi có người báo Kinh hố
         if (state.room.falseClaim && state.room.falseClaim.id !== state.seenFalseClaimId) {
           state.seenFalseClaimId = state.room.falseClaim.id;
           SoundFX.error();
@@ -1348,7 +1685,6 @@
         list.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
         state.players = list;
 
-        // Quản trò tự động lắng nghe người SẮP KINH & xác minh BÁO KINH
         if (state.room && state.room.status === 'playing') {
           list.forEach((p) => {
             if (p.nearWin && !state.lastNearIds.has(p.uid)) {
@@ -1483,9 +1819,9 @@
         box.innerHTML = '';
         new QRCode(box, {
           text: inviteUrl,
-          width: 170,
-          height: 170,
-          colorDark: '#1E293B',
+          width: 176,
+          height: 176,
+          colorDark: '#1E3A5F',
           colorLight: '#FFFFFF',
           correctLevel: QRCode.CorrectLevel.M,
         });
@@ -1493,26 +1829,39 @@
       }
 
       document.getElementById('lobby-config-badge').textContent = host ? 'Bạn là Quản trò' : 'Chỉ Quản trò';
+      document.getElementById('lobby-config-badge').className = `text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+        host ? 'bg-brand-50 text-brand-700 border border-brand-100' : 'bg-slate-100 text-slate-500'
+      }`;
+
       document.querySelectorAll('.btn-cfg-size').forEach((btn) => {
         const active = Number(btn.dataset.size) === r.gridSize;
         btn.disabled = !host;
-        btn.className = `btn-cfg-size min-h-[52px] rounded-xl border text-xs font-bold transition ${
-          active ? 'bg-brand-500 text-white border-brand-500 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200'
+        btn.className = `btn-cfg-size min-h-[62px] rounded-2xl border-2 text-xs font-bold transition flex flex-col items-center justify-center gap-0.5 ${
+          active
+            ? 'bg-brand-500 text-white border-brand-500 shadow-sm'
+            : 'bg-slate-50/90 text-slate-600 border-slate-200 hover:border-brand-200'
         } ${!host ? 'opacity-70 cursor-default' : 'active:scale-95'}`;
       });
       document.querySelectorAll('.btn-cfg-rule').forEach((btn) => {
         const active = btn.dataset.rule === r.winRule;
         btn.disabled = !host;
-        btn.className = `btn-cfg-rule min-h-[44px] rounded-xl border text-xs font-bold transition ${
-          active ? 'bg-brand-500 text-white border-brand-500 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200'
+        btn.className = `btn-cfg-rule min-h-[44px] rounded-2xl border-2 text-xs font-bold transition ${
+          active
+            ? 'bg-brand-500 text-white border-brand-500 shadow-sm'
+            : 'bg-slate-50/90 text-slate-600 border-slate-200 hover:border-brand-200'
         } ${!host ? 'opacity-70 cursor-default' : 'active:scale-95'}`;
       });
 
       const maxInput = document.getElementById('input-max-num');
+      maxInput.min = r.gridSize * r.gridSize;
       maxInput.value = r.maxNum;
       maxInput.disabled = !host;
+      document.getElementById('btn-max-minus').disabled = !host;
+      document.getElementById('btn-max-plus').disabled = !host;
+      document.getElementById('btn-max-minus').classList.toggle('opacity-40', !host);
+      document.getElementById('btn-max-plus').classList.toggle('opacity-40', !host);
       document.getElementById('btn-apply-max-num').disabled = !host;
-      document.getElementById('btn-apply-max-num').classList.toggle('opacity-50', !host);
+      document.getElementById('btn-apply-max-num').classList.toggle('opacity-40', !host);
 
       const hostPlaysCb = document.getElementById('toggle-host-plays');
       hostPlaysCb.checked = Boolean(r.hostPlays);
@@ -1524,8 +1873,12 @@
       if (canMePlay() && me?.board) {
         const grid = document.getElementById('lobby-board-grid');
         grid.style.gridTemplateColumns = `repeat(${r.gridSize}, minmax(0, 1fr))`;
-        document.getElementById('btn-lobby-custom').className = `min-h-[40px] px-2.5 rounded-xl text-xs font-bold transition active:scale-95 ${
-          state.customMode ? 'bg-amber-500 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+        const customBtn = document.getElementById('btn-lobby-custom');
+        customBtn.textContent = state.customMode ? 'Xong' : 'Tự chọn';
+        customBtn.className = `min-h-[38px] px-3 rounded-xl text-xs font-bold transition active:scale-95 ${
+          state.customMode
+            ? 'bg-amber-500 hover:bg-amber-600 text-white shadow-sm'
+            : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
         }`;
         document.getElementById('lobby-board-hint').textContent = state.customMode
           ? `Chạm từng ô để nhập số (1–${r.maxNum})`
@@ -1536,18 +1889,20 @@
           const isFree = r.gridSize === 5 && idx === 12;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `bingo-cell rounded-xl font-extrabold flex items-center justify-center border transition ${
-            r.gridSize === 3 ? 'text-2xl' : r.gridSize === 4 ? 'text-lg' : 'text-sm'
+          btn.className = `bingo-cell rounded-2xl font-extrabold tabular-nums flex flex-col items-center justify-center transition ${
+            r.gridSize === 3 ? 'text-2xl sm:text-3xl' : r.gridSize === 4 ? 'text-lg sm:text-xl' : 'text-sm sm:text-base'
           } ${
             isFree
-              ? 'bg-brand-100 border-brand-200 text-brand-700 text-[10px]'
+              ? 'cell-free text-[10px] tracking-wide'
               : state.customMode
-                ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
-                : 'bg-slate-50 border-slate-200 text-slate-800'
+                ? 'bg-amber-50 border-2 border-dashed border-amber-400 text-amber-800 hover:bg-amber-100 active:scale-95'
+                : 'cell-unmarked cursor-default'
           }`;
-          btn.textContent = isFree ? 'FREE' : val;
-          if (!isFree && state.customMode) {
-            btn.onclick = () => openEditCellModal(idx, val);
+          if (isFree) {
+            btn.innerHTML = `<svg class="w-3.5 h-3.5 text-amber-300 mb-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span>FREE</span>`;
+          } else {
+            btn.textContent = val;
+            if (state.customMode) btn.onclick = () => openEditCellModal(idx, val);
           }
           grid.appendChild(btn);
         });
@@ -1555,20 +1910,23 @@
 
       // Danh sách người chơi
       document.getElementById('lobby-player-count').textContent = `${state.players.length} người`;
-      document.getElementById('lobby-players-list').innerHTML = state.players.map((p) => `
-        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-100">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-7 h-7 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0">
-              ${escapeHtml((p.name || '?')[0].toUpperCase())}
-            </span>
-            <span class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(p.name)}</span>
+      document.getElementById('lobby-players-list').innerHTML = state.players.map((p) => {
+        const tone = avatarToneFor(p.name);
+        return `
+          <div class="flex items-center justify-between px-3 py-2.5 rounded-2xl bg-slate-50/85 border border-slate-200/60">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-full border font-extrabold text-xs flex items-center justify-center shrink-0 ${tone}">
+                ${escapeHtml((p.name || '?')[0].toUpperCase())}
+              </span>
+              <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(p.name)}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${p.uid === r.hostUid ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-200">Quản trò</span>' : ''}
+              ${p.score > 0 ? `<span class="text-xs font-extrabold tabular-nums text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full border border-brand-100">${p.score}đ</span>` : ''}
+            </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            ${p.uid === r.hostUid ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Quản trò</span>' : ''}
-            ${p.score > 0 ? `<span class="text-xs font-bold text-brand-600">${p.score}đ</span>` : ''}
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       document.getElementById('lobby-host-actions').classList.toggle('hidden', !host);
       document.getElementById('lobby-wait-msg').classList.toggle('hidden', host);
@@ -1579,17 +1937,16 @@
       const host = isHost();
       const showHostBoardTab = host && r.hostPlays;
 
-      // Cấu hình subtabs
       const tabContainer = document.getElementById('game-subtabs');
-      tabContainer.className = `bg-white p-1 rounded-2xl border border-slate-200/80 shadow-sm grid gap-1 ${showHostBoardTab ? 'grid-cols-4' : 'grid-cols-3'}`;
+      tabContainer.className = `bg-white/95 backdrop-blur-sm p-1 rounded-2xl border border-slate-200/80 shadow-card grid gap-1 ${showHostBoardTab ? 'grid-cols-4' : 'grid-cols-3'}`;
       document.querySelector('[data-gtab="board"]').classList.toggle('hidden', !showHostBoardTab);
       if (!showHostBoardTab && state.gameTab === 'board') state.gameTab = 'play';
 
       document.querySelectorAll('.game-tab-btn').forEach((btn) => {
         const active = btn.dataset.gtab === state.gameTab;
-        btn.className = `game-tab-btn min-h-[42px] rounded-xl text-[11px] sm:text-xs font-bold transition ${
+        btn.className = `game-tab-btn min-h-[42px] rounded-xl text-[11px] sm:text-xs font-bold inline-flex items-center justify-center transition ${
           btn.dataset.gtab === 'board' && !showHostBoardTab ? 'hidden' : ''
-        } ${active ? 'bg-brand-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'}`;
+        } ${active ? 'bg-brand-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100/70'}`;
       });
 
       document.getElementById('game-panel-play').classList.toggle('hidden', state.gameTab !== 'play');
@@ -1597,7 +1954,6 @@
       document.getElementById('game-panel-scores').classList.toggle('hidden', state.gameTab !== 'scores');
       document.getElementById('game-panel-players').classList.toggle('hidden', state.gameTab !== 'players');
 
-      // Đặt vị trí boardCard linh hoạt
       const boardCard = document.getElementById('player-board-card');
       const inlineSlot = document.getElementById('player-board-inline-slot');
       const boardPanel = document.getElementById('game-panel-board');
@@ -1612,8 +1968,11 @@
       // Số vừa quay & lịch sử
       const called = r.calledNumbers || [];
       const calledSet = new Set(called);
+      const pct = r.maxNum > 0 ? Math.min(100, Math.round((called.length / r.maxNum) * 100)) : 0;
       document.getElementById('game-round-label').textContent = `Ván ${r.round || 1}`;
       document.getElementById('game-called-count').textContent = `Đã quay: ${called.length}/${r.maxNum}`;
+      document.getElementById('called-progress-bar').style.width = `${pct}%`;
+
       if (!state.isRolling) {
         document.getElementById('current-ball').textContent = r.currentNumber ?? '--';
       }
@@ -1623,8 +1982,10 @@
         recentStrip.innerHTML = '<span class="text-xs text-slate-400">Chưa quay số...</span>';
       } else {
         recentStrip.innerHTML = [...called].slice(-5).reverse().map((num, idx) => `
-          <span class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-xs font-extrabold ${
-            idx === 0 ? 'bg-amber-500 text-white shadow-sm' : 'bg-brand-50 text-brand-700 border border-brand-200'
+          <span class="w-9 h-9 rounded-full shrink-0 flex items-center justify-center text-xs font-black tabular-nums ${
+            idx === 0
+              ? 'bingo-ball-gold text-white'
+              : 'bg-brand-50 text-brand-700 border border-brand-200/80 shadow-sm'
           }">${num}</span>
         `).join('');
       }
@@ -1637,8 +1998,12 @@
       for (let i = 1; i <= r.maxNum; i++) {
         const isCur = i === r.currentNumber;
         const isHit = calledSet.has(i);
-        html += `<div class="h-8 rounded-lg text-xs font-bold flex items-center justify-center ${
-          isCur ? 'bg-amber-500 text-white shadow-sm' : isHit ? 'bg-brand-500 text-white' : 'bg-slate-100 text-slate-400'
+        html += `<div class="h-8 rounded-lg text-xs font-extrabold tabular-nums flex items-center justify-center transition ${
+          isCur
+            ? 'bg-amber-500 text-white shadow-sm ring-2 ring-amber-200'
+            : isHit
+              ? 'bg-brand-500 text-white shadow-sm'
+              : 'bg-slate-100/90 text-slate-400'
         }">${i}</div>`;
       }
       allGrid.innerHTML = html;
@@ -1648,12 +2013,14 @@
       if (host) {
         const drawBtn = document.getElementById('btn-draw-next');
         drawBtn.disabled = called.length >= r.maxNum || Boolean(r.winner) || state.isRolling;
-        drawBtn.textContent = called.length >= r.maxNum ? 'Đã quay hết số' : 'Quay số';
+        drawBtn.querySelector('span').textContent = called.length >= r.maxNum ? 'Đã quay hết số' : 'Quay số';
         document.querySelectorAll('.btn-auto-mode').forEach((btn) => {
           const sec = Number(btn.dataset.auto);
           const active = sec === (r.autoInterval || 0);
-          btn.className = `btn-auto-mode min-h-[42px] rounded-xl border text-xs font-bold transition active:scale-95 ${
-            active ? 'bg-brand-500 text-white border-brand-500' : 'bg-slate-50 text-slate-600 border-slate-200'
+          btn.className = `btn-auto-mode min-h-[40px] rounded-xl border text-xs font-bold transition active:scale-95 ${
+            active
+              ? 'bg-brand-500 text-white border-brand-500 shadow-sm'
+              : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-brand-200'
           }`;
         });
       }
@@ -1667,74 +2034,154 @@
         const marksSet = new Set(me.marks || []);
         grid.innerHTML = '';
 
+        let markedCount = 0;
         me.board.forEach((val, idx) => {
           const isFree = r.gridSize === 5 && idx === 12;
           const isMarked = isFree || marksSet.has(idx);
+          if (isMarked) markedCount++;
           const isCalled = !isFree && calledSet.has(val);
           const showHint = state.hintCalled && isCalled && !isMarked;
 
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `bingo-cell rounded-2xl font-extrabold flex items-center justify-center border-2 transition active:scale-95 ${
-            r.gridSize === 3 ? 'text-3xl' : r.gridSize === 4 ? 'text-xl' : 'text-base'
+          btn.className = `bingo-cell rounded-2xl font-black tabular-nums flex flex-col items-center justify-center transition ${
+            r.gridSize === 3 ? 'text-3xl sm:text-4xl' : r.gridSize === 4 ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg'
           } ${
             isFree
-              ? 'bg-brand-500 border-brand-500 text-white text-xs'
+              ? 'cell-free text-[11px] tracking-wide'
               : isMarked
-                ? 'bg-brand-500 border-brand-600 text-white shadow-sm'
+                ? 'cell-marked active:scale-95'
                 : showHint
-                  ? 'bg-brand-50 border-brand-300 text-brand-700'
-                  : 'bg-slate-50 border-slate-200 text-slate-800 hover:border-brand-300'
+                  ? 'cell-hint active:scale-95'
+                  : 'cell-unmarked'
           }`;
-          btn.textContent = isFree ? 'FREE' : val;
-          if (!isFree) btn.onclick = () => toggleMarkCell(idx);
+          if (isFree) {
+            btn.innerHTML = `<svg class="w-4 h-4 text-amber-300 mb-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span>FREE</span>`;
+          } else {
+            btn.textContent = val;
+            if (showHint) {
+              const dot = document.createElement('span');
+              dot.className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500 animate-ping';
+              btn.appendChild(dot);
+            }
+            btn.onclick = () => toggleMarkCell(idx);
+          }
           grid.appendChild(btn);
         });
 
+        document.getElementById('player-hit-count').textContent = `Đã đánh: ${markedCount}/${me.board.length}`;
+
         const ev = evaluateBoard(me.board, called, r.gridSize, r.winRule);
-        document.getElementById('claim-bar-hint').classList.toggle('hidden', !ev.nearWin && !ev.isWin);
-        document.getElementById('claim-bar-hint').textContent = ev.isWin ? 'Đủ Kinh rồi!' : 'Sắp Kinh!';
-        document.getElementById('btn-claim-kinh').disabled = Boolean(r.winner) || me.claimStatus === 'claimed';
+        const hintBadge = document.getElementById('claim-bar-hint');
+        const claimBtn = document.getElementById('btn-claim-kinh');
+        hintBadge.classList.toggle('hidden', !ev.nearWin && !ev.isWin);
+        if (ev.isWin) {
+          hintBadge.textContent = 'Đủ Kinh!';
+          hintBadge.className = 'text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-300 rounded-xl px-3 py-2.5 shrink-0 animate-near';
+          claimBtn.className = 'flex-1 min-h-[52px] rounded-2xl btn-emerald-grad text-white font-black text-base tracking-wide flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-50 disabled:shadow-none';
+        } else {
+          hintBadge.textContent = 'Sắp Kinh!';
+          hintBadge.className = 'text-xs font-extrabold text-amber-800 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2.5 shrink-0 animate-near';
+          claimBtn.className = 'flex-1 min-h-[52px] rounded-2xl btn-amber-grad text-white font-black text-base tracking-wide flex items-center justify-center gap-2 transition active:scale-[0.98] disabled:opacity-50 disabled:shadow-none';
+        }
+        claimBtn.disabled = Boolean(r.winner) || me.claimStatus === 'claimed';
       }
 
       // Render Bảng điểm
-      renderScoresList('scores-list');
+      renderScoresWithPodium();
       document.getElementById('btn-reset-scores').classList.toggle('hidden', !host);
 
       // Render Theo dõi người chơi
       document.getElementById('live-player-count').textContent = `${state.players.length} người`;
       document.getElementById('live-players-list').innerHTML = state.players.map((p) => {
         const isW = r.winner?.uid === p.uid;
+        const tone = avatarToneFor(p.name);
+        const evP = Array.isArray(p.board) ? evaluateBoard(p.board, called, r.gridSize, r.winRule) : null;
         return `
-          <div class="flex items-center justify-between px-3 py-2.5 rounded-xl border ${
-            isW ? 'bg-emerald-50 border-emerald-200' : p.nearWin ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-100'
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl border ${
+            isW
+              ? 'bg-emerald-50/90 border-emerald-200'
+              : p.nearWin
+                ? 'bg-amber-50/90 border-amber-200'
+                : 'bg-slate-50/85 border-slate-200/60'
           }">
-            <div class="flex items-center gap-2 min-w-0">
-              ${p.isHost ? '<span class="text-amber-500 text-sm" title="Quản trò">👑</span>' : ''}
-              <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(p.name)}</span>
-              ${isW ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-white">THẮNG</span>' : ''}
-              ${!isW && p.nearWin ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white animate-near">SẮP KINH!</span>' : ''}
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-full border font-extrabold text-xs flex items-center justify-center shrink-0 ${tone}">
+                ${escapeHtml((p.name || '?')[0].toUpperCase())}
+              </span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(p.name)}</span>
+                  ${p.isHost ? '<span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 border border-amber-200">QT</span>' : ''}
+                  ${isW ? '<span class="text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500 text-white">THẮNG</span>' : ''}
+                  ${!isW && p.nearWin ? '<span class="text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-white animate-near">SẮP KINH!</span>' : ''}
+                </div>
+                ${evP && p.isPlaying !== false ? `<p class="text-[10.5px] text-slate-400 font-medium tabular-nums">Khớp ${evP.matchedCount}/${p.board.length} số</p>` : ''}
+              </div>
             </div>
-            <span class="text-sm font-extrabold text-brand-600 shrink-0">${p.score || 0}đ</span>
+            <span class="text-sm font-extrabold tabular-nums text-brand-600 shrink-0 ml-2">${p.score || 0}đ</span>
           </div>
         `;
       }).join('');
     }
 
+    function renderScoresWithPodium() {
+      const ranked = [...state.players].sort((a, b) => (b.score || 0) - (a.score || 0));
+      const podium = document.getElementById('scores-podium');
+      const hasAnyScore = ranked.some((p) => (p.score || 0) > 0);
+      if (hasAnyScore && ranked.length >= 2) {
+        const top3 = [ranked[1], ranked[0], ranked[2]]; // 2 - 1 - 3
+        const meta = [
+          { rank: 2, h: 'h-16', bg: 'bg-slate-100 border-slate-200 text-slate-600', badge: 'bg-slate-400' },
+          { rank: 1, h: 'h-24', bg: 'bg-amber-50 border-amber-200 text-amber-700', badge: 'bg-amber-500' },
+          { rank: 3, h: 'h-12', bg: 'bg-orange-50/70 border-orange-200 text-orange-700', badge: 'bg-orange-400' },
+        ];
+        podium.classList.remove('hidden');
+        podium.className = 'grid grid-cols-3 gap-2 items-end pt-2 pb-1 px-1';
+        podium.innerHTML = top3.map((p, i) => {
+          if (!p) return '<div></div>';
+          const m = meta[i];
+          return `
+            <div class="flex flex-col items-center">
+              <span class="w-8 h-8 rounded-full ${m.badge} text-white font-black text-xs flex items-center justify-center shadow-sm mb-1.5">${m.rank}</span>
+              <p class="text-[11px] font-bold text-slate-700 truncate max-w-full px-1 mb-1">${escapeHtml(p.name)}</p>
+              <div class="w-full ${m.h} rounded-t-2xl border ${m.bg} flex items-center justify-center">
+                <span class="text-sm font-black tabular-nums">${p.score || 0}đ</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        podium.classList.add('hidden');
+        podium.innerHTML = '';
+      }
+      renderScoresList('scores-list');
+    }
+
     function renderScoresList(targetId) {
       const ranked = [...state.players].sort((a, b) => (b.score || 0) - (a.score || 0));
-      document.getElementById(targetId).innerHTML = ranked.map((p, i) => `
-        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl ${
-          i === 0 && (p.score || 0) > 0 ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50 border border-slate-100'
-        }">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 text-center font-extrabold text-sm ${i === 0 && (p.score || 0) > 0 ? 'text-amber-600' : 'text-slate-400'}">#${i + 1}</span>
-            <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(p.name)}</span>
-            ${p.isHost ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600">QT</span>' : ''}
+      document.getElementById(targetId).innerHTML = ranked.map((p, i) => {
+        const isLead = i === 0 && (p.score || 0) > 0;
+        const badgeStyle = isLead
+          ? 'bg-amber-500 text-white'
+          : i === 1 && (p.score || 0) > 0
+            ? 'bg-slate-400 text-white'
+            : i === 2 && (p.score || 0) > 0
+              ? 'bg-orange-400 text-white'
+              : 'bg-slate-200/80 text-slate-500';
+        return `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl border ${
+            isLead ? 'bg-amber-50/90 border-amber-200' : 'bg-slate-50/85 border-slate-200/60'
+          }">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-full text-center font-extrabold text-[11px] flex items-center justify-center shrink-0 ${badgeStyle}">${i + 1}</span>
+              <span class="text-sm font-bold text-slate-800 truncate">${escapeHtml(p.name)}</span>
+              ${p.isHost ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600">QT</span>' : ''}
+            </div>
+            <span class="text-sm font-extrabold tabular-nums text-brand-600 shrink-0">${p.score || 0} điểm</span>
           </div>
-          <span class="text-sm font-extrabold text-brand-600 shrink-0">${p.score || 0} điểm</span>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function showWinnerModal() {
@@ -1750,8 +2197,8 @@
       grid.innerHTML = (p?.board || []).map((val, idx) => {
         const isFree = state.room.gridSize === 5 && idx === 12;
         const isWinCell = lineSet.has(idx);
-        return `<div class="bingo-cell rounded-xl font-extrabold flex items-center justify-center text-sm ${
-          isWinCell ? 'bg-emerald-500 text-white shadow-sm' : 'bg-slate-100 text-slate-500'
+        return `<div class="bingo-cell rounded-xl font-extrabold tabular-nums flex items-center justify-center text-sm ${
+          isWinCell ? 'cell-win' : 'bg-slate-100 text-slate-500 border border-slate-200/70'
         }">${isFree ? 'FREE' : val}</div>`;
       }).join('');
 
@@ -1844,9 +2291,7 @@
           clearInterval(timer);
           state.isRolling = false;
           ball.textContent = finalNum;
-          ball.classList.remove('animate-pop');
-          void ball.offsetWidth;
-          ball.classList.add('animate-pop');
+          triggerBallPopEffect();
 
           if (state.isDemoMode) {
             state.room.currentNumber = finalNum;
@@ -2012,6 +2457,19 @@
     };
     document.getElementById('btn-toggle-qr').onclick = () => document.getElementById('qr-wrapper').classList.toggle('hidden');
 
+    // Nút stepper - / + chỉnh phạm vi số tối đa
+    document.getElementById('btn-max-minus').onclick = () => {
+      if (!isHost() || !state.room) return;
+      const input = document.getElementById('input-max-num');
+      const minAllowed = state.room.gridSize * state.room.gridSize;
+      input.value = Math.max(minAllowed, (Number(input.value) || minAllowed) - 1);
+    };
+    document.getElementById('btn-max-plus').onclick = () => {
+      if (!isHost() || !state.room) return;
+      const input = document.getElementById('input-max-num');
+      input.value = Math.min(99, (Number(input.value) || 20) + 1);
+    };
+
     // Cấu hình kích thước bảng
     document.querySelectorAll('.btn-cfg-size').forEach((btn) => {
       btn.onclick = async () => {
@@ -2111,7 +2569,6 @@
       await updateDoc(roomRef(state.roomCode), { status: 'playing', calledNumbers: [], currentNumber: null, winner: null, falseClaim: null, updatedAt: serverTimestamp() });
     };
 
-    // Subtabs trong ván đấu
     document.querySelectorAll('.game-tab-btn').forEach((btn) => {
       btn.onclick = () => { state.gameTab = btn.dataset.gtab; renderGame(); };
     });
@@ -2119,6 +2576,7 @@
     document.getElementById('btn-toggle-all-numbers').onclick = () => {
       state.allNumbersOpen = !state.allNumbersOpen;
       document.getElementById('all-numbers-wrapper').classList.toggle('hidden', !state.allNumbersOpen);
+      document.getElementById('all-numbers-chevron').classList.toggle('rotate-180', state.allNumbersOpen);
       document.getElementById('all-numbers-toggle-label').textContent = state.allNumbersOpen ? 'Ẩn bảng tổng số đã quay' : 'Xem bảng tổng số đã quay';
     };
 
@@ -2156,7 +2614,7 @@
         title: 'Kết thúc phòng chơi?',
         message: 'Mọi người sẽ được đưa về bảng xếp hạng chung cuộc.',
         okText: 'Kết thúc',
-        okClass: 'bg-rose-600',
+        okClass: 'bg-rose-600 hover:bg-rose-700',
         onOk: async () => {
           stopAutoDraw();
           if (state.isDemoMode) { state.room.status = 'ended'; renderAll(); return; }
@@ -2170,7 +2628,7 @@
         title: 'Đặt lại toàn bộ điểm?',
         message: 'Điểm số của tất cả người chơi sẽ trở về 0.',
         okText: 'Đặt lại',
-        okClass: 'bg-rose-600',
+        okClass: 'bg-rose-600 hover:bg-rose-700',
         onOk: async () => {
           if (state.isDemoMode) { state.players.forEach((p) => p.score = 0); renderGame(); return; }
           const batch = writeBatch(db);
